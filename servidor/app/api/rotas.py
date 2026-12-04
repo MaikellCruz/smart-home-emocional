@@ -1,4 +1,4 @@
-"""Rotas da versão 1 da API (etapas 1 e 2: saúde, consentimento, amostras e calibração)."""
+"""Rotas da versão 1 da API (etapas 1 a 3: saúde, consentimento, amostras e calibração)."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.erros import ErroApi
 from app.api.esquemas import (
+    AcaoResultado,
     CalibracaoEntrada,
     ConsentimentoEntrada,
     LoteAmostras,
@@ -24,6 +25,7 @@ from app.inferencia.janelas import CalibracaoInsuficiente, calcular_linha_base, 
 from app.persistencia import repositorio
 from app.persistencia.banco import obter_sessao
 from app.persistencia.modelos import LinhaBase, Usuario
+from app.servicos.ambiente import Ambiente, obter_ambiente
 from app.servicos.avaliacao import processar_amostras_novas
 
 roteador_publico = APIRouter(prefix="/v1")
@@ -82,11 +84,13 @@ def receber_amostras(
     lote: LoteAmostras,
     sessao: Session = Depends(obter_sessao),
     usuario: Usuario = Depends(usuario_atual),
+    ambiente: Ambiente = Depends(obter_ambiente),
 ) -> RespostaAmostras:
     """Recebe um lote de amostras, avalia as janelas novas e devolve o estado.
 
-    Etapa 2: grava sem duplicar e aplica as regras. As ações nos aparelhos e o
-    conteúdo da notificação entram nas etapas 3 e 4.
+    Grava sem duplicar, aplica as regras e, se o estado mudou, aciona ou restaura os
+    aparelhos (falha de aparelho não gera erro HTTP: vai na lista de ações).
+    O conteúdo da notificação entra na etapa 4.
     """
     exigir_consentimento(usuario)
 
@@ -107,7 +111,7 @@ def receber_amostras(
         [(a.momento, a.fc_bpm, a.passos) for a in lote.amostras],
         recebido_em,
     )
-    resultado = processar_amostras_novas(sessao, usuario.id, gravados, agora())
+    resultado = processar_amostras_novas(sessao, usuario.id, gravados, agora(), ambiente)
     sessao.commit()
 
     return RespostaAmostras(
@@ -119,7 +123,10 @@ def receber_amostras(
         estado_anterior=resultado.estado_anterior,
         mudou=resultado.mudou,
         z=round(resultado.z, 2) if resultado.z is not None else None,
-        acoes=[],
+        acoes=[
+            AcaoResultado(tipo=a.tipo, status=a.status, motivo=a.motivo, erro=a.erro)
+            for a in resultado.acoes
+        ],
         notificacao=Notificacao(deve_notificar=False),
     )
 

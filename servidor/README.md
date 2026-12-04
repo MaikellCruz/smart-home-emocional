@@ -1,7 +1,7 @@
 # Smart Home Emocional — servidor
 
 Servidor local (FastAPI + PostgreSQL) que recebe as amostras do aplicativo Android.
-Estado atual: **etapa 2** (amostras sem duplicar, regras de inferência, calibração e linha de base).
+Estado atual: **etapa 3** (regras de inferência, calibração, atuação pelo Home Assistant, episódios e restauração).
 
 ## Primeira configuração (Windows, PowerShell, na pasta `servidor`)
 
@@ -36,7 +36,9 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 | `DATABASE_URL_TESTE` | Banco dos testes (apagado a cada teste; o nome deve conter "teste") |
 | `API_TOKEN` | Token que o app envia em `Authorization: Bearer <token>` |
 
-Nas próximas etapas entram `HA_URL`, `HA_TOKEN`, `LATITUDE` e `LONGITUDE`.
+| `HA_URL`, `HA_TOKEN` | Endereço e token de longa duração do Home Assistant |
+| `HA_ENTIDADE_LUZ`, `HA_ENTIDADE_AR`, `HA_ENTIDADE_VOZ` | entity_id de cada aparelho (vazio = não usar) |
+| `LATITUDE`, `LONGITUDE` | Local para a temperatura externa (padrão: centro de Jataí) |
 
 ## Endpoints
 
@@ -59,3 +61,21 @@ Nas próximas etapas entram `HA_URL`, `HA_TOKEN`, `LATITUDE` e `LONGITUDE`.
 - Parâmetros na tabela `regras_config` (valores iniciais do TCC).
 - `tests/test_regras.py` confere que a máquina de estados dá o mesmo resultado da
   simulação do TCC (`tests/referencia/simulacao_regras.py`).
+
+## Atuação (etapa 3)
+
+- Subida para LEVE: luz quente (2700 K) com 40% de brilho.
+- Subida para ELEVADO: aviso por voz (se houver Echo configurado) e ar-condicionado em modo
+  frio a 24 °C, se a temperatura externa for >= 28 °C.
+- Antes da primeira ação em cada aparelho, o estado dele é guardado; na volta a NORMAL o
+  ambiente é restaurado, exceto o aparelho que o usuário tiver alterado à mão.
+- Falha de um aparelho não interrompe os outros nem gera erro HTTP: vai em `acoes`.
+
+## Teste com os aparelhos reais
+
+```powershell
+python -m scripts.testar_aparelhos conexao
+python -m scripts.testar_aparelhos clima
+python -m scripts.testar_aparelhos luz --repeticoes 5 --espera 5
+python -m scripts.testar_aparelhos ar --repeticoes 3 --espera 10
+```

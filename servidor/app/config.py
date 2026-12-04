@@ -24,6 +24,19 @@ class Settings(BaseSettings):
     # Tolerância para amostras com horário no futuro (relógio do celular adiantado).
     tolerancia_futuro_min: int = 5
 
+    # Home Assistant (etapa 3). Sem HA_URL/HA_TOKEN as ações ficam como FALHA registrada.
+    ha_url: str | None = None
+    ha_token: str | None = None
+    ha_timeout_s: float = 10.0
+    # entity_id de cada aparelho (gravados na tabela DISPOSITIVO ao iniciar; vazio = sem aparelho)
+    ha_entidade_luz: str | None = None
+    ha_entidade_ar: str | None = None
+    ha_entidade_voz: str | None = None
+
+    # Clima (Open-Meteo). Padrão: centro de Jataí-GO (não é o endereço da casa).
+    latitude: float = -17.88
+    longitude: float = -51.72
+
 
 @lru_cache
 def obter_config() -> Settings:

@@ -1,7 +1,8 @@
 """ServicoAvaliacao: orquestra a avaliação de cada lote (seção 5.3 da especificação).
 
 Etapa 2: monta as janelas, chama o Inferidor, grava AVALIACAO e atualiza ESTADO_ATUAL.
-Etapa 3/4: aqui entram a política de ações, os atuadores e a notificação.
+Etapa 3: reage à mudança de estado (política de ações, atuadores, episódio e restauração).
+Etapa 4: notificação.
 
 Regras de janela adotadas:
 - janelas fixas alinhadas ao relógio (ex.: 14:00–14:10);
@@ -13,7 +14,7 @@ Regras de janela adotadas:
 from __future__ import annotations
 
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
@@ -29,6 +30,8 @@ from app.inferencia.regras import (
 )
 from app.persistencia import repositorio
 from app.persistencia.modelos import Avaliacao, EstadoAtual, LinhaBase
+from app.servicos.acoes import ResultadoAcao, reagir
+from app.servicos.ambiente import Ambiente
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,7 @@ class ResultadoLote:
     estado: str
     mudou: bool
     z: float | None  # escore z da última janela válida avaliada neste lote
+    acoes: list[ResultadoAcao] = field(default_factory=list)
 
 
 def atualizar_linha_base_se_necessario(
@@ -75,9 +79,13 @@ def processar_amostras_novas(
     usuario_id: int,
     momentos_novos: list[datetime],
     agora: datetime,
+    ambiente: Ambiente | None = None,
     inferidor: Inferidor | None = None,
 ) -> ResultadoLote:
-    """Avalia as janelas tocadas pelas amostras recém-gravadas. Não faz commit."""
+    """Avalia as janelas tocadas pelas amostras recém-gravadas e reage. Não faz commit.
+
+    Sem `ambiente`, só avalia (nenhuma ação é executada).
+    """
     inferidor = inferidor or InferidorPorRegras()
     regras = repositorio.obter_regras(sessao, usuario_id)
     estado_atual = sessao.get(EstadoAtual, usuario_id)
@@ -98,6 +106,7 @@ def processar_amostras_novas(
     ultima = repositorio.ultima_janela_avaliada(sessao, usuario_id)
     duracao = timedelta(minutes=regras.janela_min)
     z_final: float | None = None
+    ultima_avaliacao: Avaliacao | None = None
 
     for inicio in sorted({inicio_da_janela(m, regras.janela_min) for m in momentos_novos}):
         if ultima is not None and inicio <= ultima:
@@ -111,23 +120,22 @@ def processar_amostras_novas(
             continue  # janela ainda aberta: espera mais amostras
 
         r = inferidor.avaliar(janela, base, maquina, regras)
-        sessao.add(
-            Avaliacao(
-                usuario_id=usuario_id,
-                linha_base_id=base.id if base else None,
-                janela_inicio=janela.inicio,
-                janela_fim=janela.fim,
-                fc_media=janela.fc_media,
-                passos=janela.passos,
-                qtd_amostras=janela.qtd_amostras,
-                descartada=r.descartada,
-                motivo_descarte=r.motivo,
-                z=r.z,
-                estado=r.estado,
-                mudou=r.mudou,
-                avaliado_em=agora,
-            )
+        ultima_avaliacao = Avaliacao(
+            usuario_id=usuario_id,
+            linha_base_id=base.id if base else None,
+            janela_inicio=janela.inicio,
+            janela_fim=janela.fim,
+            fc_media=janela.fc_media,
+            passos=janela.passos,
+            qtd_amostras=janela.qtd_amostras,
+            descartada=r.descartada,
+            motivo_descarte=r.motivo,
+            z=r.z,
+            estado=r.estado,
+            mudou=r.mudou,
+            avaliado_em=agora,
         )
+        sessao.add(ultima_avaliacao)
         ultima = inicio
         if not r.descartada:
             z_final = r.z
@@ -136,4 +144,12 @@ def processar_amostras_novas(
     estado_atual.seq_subida = maquina.seq_subida
     estado_atual.seq_descida = maquina.seq_descida
     estado_atual.ultima_mudanca = maquina.ultima_mudanca
-    return ResultadoLote(anterior, maquina.estado, maquina.estado != anterior, z_final)
+
+    acoes: list[ResultadoAcao] = []
+    if ambiente is not None and maquina.estado != anterior:
+        sessao.flush()  # garante o id da última avaliação para ACAO_EXECUTADA
+        acoes = reagir(
+            sessao, usuario_id, anterior, maquina.estado, agora,
+            ultima_avaliacao.id if ultima_avaliacao else None, ambiente,
+        )
+    return ResultadoLote(anterior, maquina.estado, maquina.estado != anterior, z_final, acoes)

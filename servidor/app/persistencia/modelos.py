@@ -1,7 +1,7 @@
 """Modelos ORM (seção 9 da especificação).
 
 Etapa 1: USUARIO, AMOSTRA, ESTADO_ATUAL. Etapa 2: LINHA_BASE, AVALIACAO, REGRAS_CONFIG.
-As demais tabelas (PREFERENCIAS, DISPOSITIVO, EPISODIO, ...) entram nas próximas etapas.
+Etapa 3: PREFERENCIAS, DISPOSITIVO, EPISODIO, ACAO_EXECUTADA, SNAPSHOT.
 """
 
 from datetime import datetime
@@ -13,6 +13,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    JSON,
     SmallInteger,
     String,
     UniqueConstraint,
@@ -123,3 +124,74 @@ class RegrasConfigModelo(Base):
     min_janelas_calibracao: Mapped[int] = mapped_column(Integer)
     dias_atualizacao_base: Mapped[int] = mapped_column(Integer)
     intervalo_atualizacao_base_h: Mapped[int] = mapped_column(Integer)
+
+
+class Preferencias(Base):
+    __tablename__ = "preferencias"
+
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), primary_key=True)
+    tipo_som: Mapped[str] = mapped_column(String(15), default="CELULAR")
+    nome_rotina_alexa: Mapped[str | None] = mapped_column(String(100))
+    luz_ativa: Mapped[bool] = mapped_column(Boolean, default=True)
+    ar_ativo: Mapped[bool] = mapped_column(Boolean, default=True)
+    voz_ativa: Mapped[bool] = mapped_column(Boolean, default=True)
+    limite_temp_externa: Mapped[float] = mapped_column(Float, default=28.0)
+    temp_alvo_ar: Mapped[float] = mapped_column(Float, default=24.0)
+    pausado: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Dispositivo(Base):
+    """Aparelho do Home Assistant. O entity_id fica aqui, nunca no código."""
+
+    __tablename__ = "dispositivo"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
+    tipo: Mapped[str] = mapped_column(String(10))  # LUZ, AR, VOZ, ROTINA
+    nome: Mapped[str] = mapped_column(String(100))
+    entity_id: Mapped[str] = mapped_column(String(255))
+    ativo: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Episodio(Base):
+    """Da primeira ação executada até o retorno a NORMAL (ou o "Desfazer" do usuário)."""
+
+    __tablename__ = "episodio"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
+    inicio: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    fim: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    estado_max: Mapped[str] = mapped_column(String(10))
+    restaurado: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class AcaoExecutada(Base):
+    """Cada comando enviado a um aparelho (inclusive os de restauração), com tempos e erro."""
+
+    __tablename__ = "acao_executada"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    episodio_id: Mapped[int] = mapped_column(ForeignKey("episodio.id"), index=True)
+    dispositivo_id: Mapped[int] = mapped_column(ForeignKey("dispositivo.id"))
+    avaliacao_id: Mapped[int | None] = mapped_column(ForeignKey("avaliacao.id"))
+    tipo: Mapped[str] = mapped_column(String(10))
+    parametros: Mapped[dict] = mapped_column(JSON)
+    restauracao: Mapped[bool] = mapped_column(Boolean, default=False)
+    solicitada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    concluida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sucesso: Mapped[bool] = mapped_column(Boolean)
+    erro: Mapped[str | None] = mapped_column(String(300))
+
+
+class Snapshot(Base):
+    """Estado de um aparelho antes da primeira ação do episódio, usado na restauração."""
+
+    __tablename__ = "snapshot"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    episodio_id: Mapped[int] = mapped_column(ForeignKey("episodio.id"), index=True)
+    dispositivo_id: Mapped[int] = mapped_column(ForeignKey("dispositivo.id"))
+    estado_json: Mapped[dict] = mapped_column(JSON)
+    capturado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    restaurado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

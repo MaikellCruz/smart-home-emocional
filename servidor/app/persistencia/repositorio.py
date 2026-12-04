@@ -7,13 +7,19 @@ from sqlalchemy import exists, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from app.acoes.politica import PreferenciasDados
 from app.inferencia.regras import NORMAL, RegrasConfig
 from app.persistencia.modelos import (
+    AcaoExecutada,
     Amostra,
     Avaliacao,
+    Dispositivo,
+    Episodio,
     EstadoAtual,
     LinhaBase,
+    Preferencias,
     RegrasConfigModelo,
+    Snapshot,
     Usuario,
 )
 
@@ -31,6 +37,8 @@ def garantir_usuario_padrao(sessao: Session) -> Usuario:
         sessao.add(EstadoAtual(usuario_id=usuario.id, estado=NORMAL, seq_subida=0, seq_descida=0))
     if sessao.get(RegrasConfigModelo, usuario.id) is None:
         sessao.add(RegrasConfigModelo(usuario_id=usuario.id, **asdict(RegrasConfig())))
+    if sessao.get(Preferencias, usuario.id) is None:
+        sessao.add(Preferencias(usuario_id=usuario.id, **asdict(PreferenciasDados())))
     sessao.commit()
     return usuario
 
@@ -147,3 +155,101 @@ def fc_de_janelas_em_repouso(sessao: Session, usuario_id: int, desde: datetime) 
             )
         ).all()
     )
+
+
+# ---------- preferências e dispositivos (etapa 3) ----------
+
+
+def obter_preferencias(sessao: Session, usuario_id: int) -> PreferenciasDados:
+    p = sessao.get(Preferencias, usuario_id)
+    if p is None:
+        return PreferenciasDados()
+    return PreferenciasDados(**{f.name: getattr(p, f.name) for f in fields(PreferenciasDados)})
+
+
+NOMES_PADRAO = {"LUZ": "Luminária", "AR": "Ar-condicionado", "VOZ": "Echo Dot"}
+
+
+def sincronizar_dispositivos(
+    sessao: Session, usuario_id: int, entidades: dict[str, str | None]
+) -> None:
+    """Grava em DISPOSITIVO os entity_id informados no .env (tipo → entity_id).
+
+    Tipo sem entity_id fica inativo. Assim o entity_id nunca fica no código.
+    """
+    for tipo, entity_id in entidades.items():
+        d = sessao.scalars(
+            select(Dispositivo).where(Dispositivo.usuario_id == usuario_id, Dispositivo.tipo == tipo)
+        ).first()
+        if entity_id:
+            if d is None:
+                sessao.add(Dispositivo(usuario_id=usuario_id, tipo=tipo,
+                                       nome=NOMES_PADRAO.get(tipo, tipo),
+                                       entity_id=entity_id, ativo=True))
+            else:
+                d.entity_id, d.ativo = entity_id, True
+        elif d is not None:
+            d.ativo = False
+    sessao.commit()
+
+
+def dispositivos_ativos(sessao: Session, usuario_id: int) -> dict[str, Dispositivo]:
+    ds = sessao.scalars(
+        select(Dispositivo).where(Dispositivo.usuario_id == usuario_id, Dispositivo.ativo.is_(True))
+    ).all()
+    return {d.tipo: d for d in ds}
+
+
+# ---------- episódios, ações e snapshots ----------
+
+
+def episodio_aberto(sessao: Session, usuario_id: int) -> Episodio | None:
+    return sessao.scalars(
+        select(Episodio)
+        .where(Episodio.usuario_id == usuario_id, Episodio.fim.is_(None))
+        .order_by(Episodio.id.desc())
+        .limit(1)
+    ).first()
+
+
+def tipos_executados_com_sucesso(sessao: Session, episodio_id: int) -> set[str]:
+    return set(
+        sessao.scalars(
+            select(AcaoExecutada.tipo).where(
+                AcaoExecutada.episodio_id == episodio_id,
+                AcaoExecutada.sucesso.is_(True),
+                AcaoExecutada.restauracao.is_(False),
+            )
+        ).all()
+    )
+
+
+def dispositivos_com_snapshot(sessao: Session, episodio_id: int) -> set[int]:
+    return set(
+        sessao.scalars(select(Snapshot.dispositivo_id).where(Snapshot.episodio_id == episodio_id))
+    )
+
+
+def snapshots_a_restaurar(sessao: Session, episodio_id: int) -> list[Snapshot]:
+    return list(
+        sessao.scalars(
+            select(Snapshot)
+            .where(Snapshot.episodio_id == episodio_id, Snapshot.restaurado_em.is_(None))
+            .order_by(Snapshot.id)
+        )
+    )
+
+
+def ultimos_parametros_ok(sessao: Session, episodio_id: int, dispositivo_id: int) -> dict | None:
+    """Parâmetros do último comando bem-sucedido no aparelho (para detectar alteração manual)."""
+    return sessao.scalars(
+        select(AcaoExecutada.parametros)
+        .where(
+            AcaoExecutada.episodio_id == episodio_id,
+            AcaoExecutada.dispositivo_id == dispositivo_id,
+            AcaoExecutada.sucesso.is_(True),
+            AcaoExecutada.restauracao.is_(False),
+        )
+        .order_by(AcaoExecutada.id.desc())
+        .limit(1)
+    ).first()

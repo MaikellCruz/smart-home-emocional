@@ -13,21 +13,28 @@ from app.api.erros import registrar_tratadores
 from app.api.rotas import roteador, roteador_publico
 from app.persistencia import modelos  # noqa: F401 - registra as tabelas no Base
 from app.persistencia.banco import Base, SessaoLocal, engine
-from app.persistencia.repositorio import garantir_usuario_padrao
+from app.config import obter_config
+from app.persistencia.repositorio import garantir_usuario_padrao, sincronizar_dispositivos
 
 
 @asynccontextmanager
 async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
     # Cria as tabelas que ainda não existem (não altera tabelas já criadas).
     Base.metadata.create_all(engine)
+    cfg = obter_config()
     with SessaoLocal() as sessao:
-        garantir_usuario_padrao(sessao)
+        usuario = garantir_usuario_padrao(sessao)
+        sincronizar_dispositivos(
+            sessao,
+            usuario.id,
+            {"LUZ": cfg.ha_entidade_luz, "AR": cfg.ha_entidade_ar, "VOZ": cfg.ha_entidade_voz},
+        )
     yield
 
 
 app = FastAPI(
     title="Smart Home Emocional – servidor",
-    version="0.1.0",
+    version="0.3.0",
     lifespan=ciclo_de_vida,
 )
 registrar_tratadores(app)
