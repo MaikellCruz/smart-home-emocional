@@ -1,7 +1,7 @@
 """Modelos ORM (seção 9 da especificação).
 
 Etapa 1: USUARIO, AMOSTRA, ESTADO_ATUAL. Etapa 2: LINHA_BASE, AVALIACAO, REGRAS_CONFIG.
-Etapa 3: PREFERENCIAS, DISPOSITIVO, EPISODIO, ACAO_EXECUTADA, SNAPSHOT.
+Etapa 3: PREFERENCIAS, DISPOSITIVO, EPISODIO, ACAO_EXECUTADA, SNAPSHOT. Etapa 4: AUTORRELATO.
 """
 
 from datetime import datetime
@@ -195,3 +195,14 @@ class Snapshot(Base):
     estado_json: Mapped[dict] = mapped_column(JSON)
     capturado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     restaurado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Autorrelato(Base):
+    """"Estou bem" (BEM) ou "Estou estressado" (ESTRESSADO). Também é a referência do T03."""
+
+    __tablename__ = "autorrelato"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
+    tipo: Mapped[str] = mapped_column(String(12))
+    momento: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

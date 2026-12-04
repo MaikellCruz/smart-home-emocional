@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     ha_entidade_ar: str | None = None
     ha_entidade_voz: str | None = None
 
+    # Etapa 4
+    # Retenção das amostras brutas (as AVALIACAO agregadas são mantidas).
+    retencao_dias: int = 30
+    # Liga os endpoints /v1/demo/* (só para demonstração; deixe false no uso normal).
+    modo_demonstracao: bool = False
+
     # Clima (Open-Meteo). Padrão: centro de Jataí-GO (não é o endereço da casa).
     latitude: float = -17.88
     longitude: float = -51.72

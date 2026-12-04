@@ -104,3 +104,132 @@ class RespostaLinhaBaseAtual(BaseModel):
     n_janelas: int | None = None
     origem: Literal["CALIBRACAO", "ATUALIZACAO"] | None = None
     vigente_desde: datetime | None = None
+
+
+# ---------- etapa 4 ----------
+
+class AutorrelatoEntrada(BaseModel):
+    tipo: Literal["BEM", "ESTRESSADO"]
+    momento: AwareDatetime
+
+
+class RespostaAutorrelato(BaseModel):
+    estado: Estado
+    acoes_suspensas_ate: datetime | None
+    acoes: list[AcaoResultado] = []
+
+
+class PreferenciasEsquema(BaseModel):
+    tipo_som: Literal["ROTINA_ALEXA", "CELULAR", "NENHUM"]
+    nome_rotina_alexa: str | None = Field(default=None, max_length=100)
+    luz_ativa: bool
+    ar_ativo: bool
+    voz_ativa: bool
+    limite_temp_externa: float = Field(ge=15, le=45)
+    temp_alvo_ar: float = Field(ge=18, le=30)  # faixa aceita pelo ar LG do projeto
+    pausado: bool
+
+
+class RegrasEsquema(BaseModel):
+    janela_min: int = Field(ge=1, le=60)
+    min_amostras: int = Field(ge=1, le=60)
+    max_passos: int = Field(ge=0)
+    sigma_min: float = Field(gt=0)
+    z_leve: float
+    z_elevado: float
+    z_saida_leve: float
+    z_saida_elevado: float
+    seq_subida: int = Field(ge=1)
+    seq_descida: int = Field(ge=1)
+    tempo_min_mudanca_min: int = Field(ge=0)
+    cooldown_notif_min: int = Field(ge=0)
+    min_janelas_calibracao: int = Field(ge=2)
+    dias_atualizacao_base: int = Field(ge=1)
+    intervalo_atualizacao_base_h: int = Field(ge=1)
+
+
+class DispositivoSaida(BaseModel):
+    id: int
+    tipo: str
+    nome: str
+    ativo: bool
+
+
+class UltimaAmostra(BaseModel):
+    momento: datetime
+    fc_bpm: int
+    passos: int
+    recebido_em: datetime
+
+
+class RespostaEstado(BaseModel):
+    """GET /v1/estado: tudo o que o painel do app precisa, sem enviar amostras."""
+
+    estado: Estado
+    ultima_mudanca: datetime | None
+    ultima_amostra: UltimaAmostra | None
+    calibrado: bool
+    pausado: bool
+    acoes_suspensas_ate: datetime | None
+    episodio_em_andamento: bool
+    consentimento: bool
+    modo_demonstracao: bool
+
+
+class AvaliacaoSaida(BaseModel):
+    janela_inicio: datetime
+    janela_fim: datetime
+    fc_media: float
+    passos: int
+    qtd_amostras: int
+    descartada: bool
+    motivo_descarte: str | None
+    z: float | None
+    estado: Estado
+    mudou: bool
+
+
+class AcaoHistorico(BaseModel):
+    tipo: str
+    restauracao: bool
+    sucesso: bool
+    erro: str | None
+    solicitada_em: datetime
+    concluida_em: datetime
+    duracao_s: float
+
+
+class EpisodioSaida(BaseModel):
+    id: int
+    inicio: datetime
+    fim: datetime | None
+    estado_max: Estado
+    restaurado: bool
+    acoes: list[AcaoHistorico]
+
+
+class AutorrelatoSaida(BaseModel):
+    tipo: Literal["BEM", "ESTRESSADO"]
+    momento: datetime
+
+
+class RespostaHistorico(BaseModel):
+    inicio: datetime
+    fim: datetime
+    avaliacoes: list[AvaliacaoSaida]
+    episodios: list[EpisodioSaida]
+    autorrelatos: list[AutorrelatoSaida]
+
+
+class RespostaRestauracao(BaseModel):
+    restaurado: bool
+    resultados: list[AcaoResultado]
+
+
+class RespostaExclusao(BaseModel):
+    excluido: bool
+    contagem: dict[str, int]
+
+
+class DemoEstadoEntrada(BaseModel):
+    estado: Estado

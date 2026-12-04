@@ -43,11 +43,14 @@ def reagir(
     agora: datetime,
     avaliacao_id: int | None,
     ambiente: Ambiente,
+    suspenso: bool = False,
 ) -> list[ResultadoAcao]:
     if estado == NORMAL:
         return encerrar_episodio(sessao, usuario_id, agora, ambiente) if anterior != NORMAL else []
     if ORDEM[estado] <= ORDEM[anterior]:
         return []  # manteve ou desceu de nível sem voltar ao normal: nada novo a fazer
+    if suspenso:
+        return []  # o usuário disse "Estou bem" há menos de 30 min
 
     prefs = repositorio.obter_preferencias(sessao, usuario_id)
     disps = repositorio.dispositivos_ativos(sessao, usuario_id)

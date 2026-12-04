@@ -2,7 +2,7 @@
 
 Etapa 2: monta as janelas, chama o Inferidor, grava AVALIACAO e atualiza ESTADO_ATUAL.
 Etapa 3: reage à mudança de estado (política de ações, atuadores, episódio e restauração).
-Etapa 4: notificação.
+Etapa 4: conteúdo da notificação e suspensão após "Estou bem".
 
 Regras de janela adotadas:
 - janelas fixas alinhadas ao relógio (ex.: 14:00–14:10);
@@ -30,8 +30,10 @@ from app.inferencia.regras import (
 )
 from app.persistencia import repositorio
 from app.persistencia.modelos import Avaliacao, EstadoAtual, LinhaBase
+from app.atuadores.gerenciador import SUCESSO
 from app.servicos.acoes import ResultadoAcao, reagir
 from app.servicos.ambiente import Ambiente
+from app.servicos.notificacao import NotificacaoDados, montar_notificacao
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,7 @@ class ResultadoLote:
     mudou: bool
     z: float | None  # escore z da última janela válida avaliada neste lote
     acoes: list[ResultadoAcao] = field(default_factory=list)
+    notificacao: NotificacaoDados = field(default_factory=lambda: NotificacaoDados(False))
 
 
 def atualizar_linha_base_se_necessario(
@@ -113,6 +116,8 @@ def processar_amostras_novas(
             continue  # janela já avaliada (ou anterior a ela): amostra atrasada é ignorada
         fim = inicio + duracao
         amostras = repositorio.amostras_entre(sessao, usuario_id, inicio, fim)
+        if not amostras:
+            continue  # amostras já apagadas (ex.: mais antigas que a retenção)
         janela: Janela = montar_janelas(amostras, regras.janela_min)[0]
         if janela.qtd_amostras < regras.min_amostras and not repositorio.existe_amostra_desde(
             sessao, usuario_id, fim
@@ -145,11 +150,24 @@ def processar_amostras_novas(
     estado_atual.seq_descida = maquina.seq_descida
     estado_atual.ultima_mudanca = maquina.ultima_mudanca
 
+    suspenso_ate = repositorio.acoes_suspensas_ate(sessao, usuario_id)
+    suspenso = suspenso_ate is not None and agora < suspenso_ate
+
     acoes: list[ResultadoAcao] = []
     if ambiente is not None and maquina.estado != anterior:
         sessao.flush()  # garante o id da última avaliação para ACAO_EXECUTADA
         acoes = reagir(
             sessao, usuario_id, anterior, maquina.estado, agora,
-            ultima_avaliacao.id if ultima_avaliacao else None, ambiente,
+            ultima_avaliacao.id if ultima_avaliacao else None, ambiente, suspenso,
         )
-    return ResultadoLote(anterior, maquina.estado, maquina.estado != anterior, z_final, acoes)
+
+    notificacao = montar_notificacao(
+        maquina.estado, anterior,
+        [a.tipo for a in acoes if a.status == SUCESSO],
+        repositorio.obter_preferencias(sessao, usuario_id).tipo_som,
+        estado_atual.ultima_notificacao, agora, regras.cooldown_notif_min, suspenso,
+    )
+    if notificacao.deve_notificar:
+        estado_atual.ultima_notificacao = agora
+    return ResultadoLote(anterior, maquina.estado, maquina.estado != anterior, z_final, acoes,
+                         notificacao)

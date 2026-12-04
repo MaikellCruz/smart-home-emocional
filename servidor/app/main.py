@@ -11,6 +11,7 @@ from fastapi import FastAPI
 
 from app.api.erros import registrar_tratadores
 from app.api.rotas import roteador, roteador_publico
+from app.api.rotas_usuario import roteador as roteador_usuario
 from app.persistencia import modelos  # noqa: F401 - registra as tabelas no Base
 from app.persistencia.banco import Base, SessaoLocal, engine
 from app.config import obter_config
@@ -34,9 +35,10 @@ async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Smart Home Emocional – servidor",
-    version="0.3.0",
+    version="1.0.0",
     lifespan=ciclo_de_vida,
 )
 registrar_tratadores(app)
 app.include_router(roteador_publico)
 app.include_router(roteador)
+app.include_router(roteador_usuario)

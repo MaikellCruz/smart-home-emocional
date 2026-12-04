@@ -1,7 +1,7 @@
 # Smart Home Emocional — servidor
 
 Servidor local (FastAPI + PostgreSQL) que recebe as amostras do aplicativo Android.
-Estado atual: **etapa 3** (regras de inferência, calibração, atuação pelo Home Assistant, episódios e restauração).
+Estado atual: **etapas 1 a 4 concluídas** (servidor completo da versão 1).
 
 ## Primeira configuração (Windows, PowerShell, na pasta `servidor`)
 
@@ -39,16 +39,29 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 | `HA_URL`, `HA_TOKEN` | Endereço e token de longa duração do Home Assistant |
 | `HA_ENTIDADE_LUZ`, `HA_ENTIDADE_AR`, `HA_ENTIDADE_VOZ` | entity_id de cada aparelho (vazio = não usar) |
 | `LATITUDE`, `LONGITUDE` | Local para a temperatura externa (padrão: centro de Jataí) |
+| `RETENCAO_DIAS` | Dias de guarda das amostras brutas (padrão 30) |
+| `MODO_DEMONSTRACAO` | `true` liga `POST /v1/demo/estado` (padrão `false`) |
 
-## Endpoints
+## Endpoints (todos com `Authorization: Bearer <API_TOKEN>`, exceto `/v1/saude`)
 
-| Método e caminho | Token | Função |
-|---|---|---|
-| `GET /v1/saude` | não | Verifica se o servidor e o banco respondem |
-| `POST /v1/consentimento` | sim | `{"aceito": true}` registra; `false` revoga |
-| `POST /v1/amostras` | sim | Recebe até 500 amostras; `403` sem consentimento; duplicadas não são regravadas |
-| `POST /v1/calibracao` | sim | `{"inicio", "fim"}` de um período de repouso → mu, sigma (exige 12 janelas válidas) |
-| `GET /v1/calibracao` | sim | Linha de base vigente (`calibrado: false` se ainda não houver) |
+| Método e caminho | Função |
+|---|---|
+| `GET /v1/saude` | Servidor e banco respondem? (sem token) |
+| `POST /v1/consentimento` | `{"aceito": true}` registra; `false` revoga |
+| `POST /v1/amostras` | Até 500 amostras; avalia, age e devolve estado, ações e notificação. `403` sem consentimento |
+| `GET /v1/estado` | Painel: estado, última amostra, calibrado, pausado, suspensão, episódio |
+| `POST /v1/autorrelato` | `{"tipo": "BEM" \| "ESTRESSADO", "momento"}` |
+| `GET`/`PUT /v1/preferencias` | Ações ativas, tipo de som, limites, pausa. `422` ROTINA_ALEXA sem nome |
+| `GET`/`PUT /v1/regras` | Parâmetros das regras. `422` se incoerentes |
+| `POST /v1/calibracao` | `{"inicio", "fim"}` de repouso → mu, sigma (12 janelas válidas) |
+| `GET /v1/calibracao` | Linha de base vigente |
+| `GET /v1/dispositivos` | Aparelhos (sem entity_id) |
+| `GET /v1/historico?inicio=&fim=&limite=` | Avaliações, episódios com ações e autorrelatos (padrão: 24 h) |
+| `POST /v1/episodios/atual/restaurar` | "Desfazer ambiente". `409` sem episódio |
+| `DELETE /v1/dados` | Apaga os dados de saúde e derivados (LGPD) |
+| `POST /v1/demo/estado` | `{"estado"}`: força o estado (só com `MODO_DEMONSTRACAO=true`) |
+
+Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`. Falha de aparelho não gera erro HTTP.
 
 ## Como as regras funcionam (etapa 2)
 
@@ -79,3 +92,12 @@ python -m scripts.testar_aparelhos clima
 python -m scripts.testar_aparelhos luz --repeticoes 5 --espera 5
 python -m scripts.testar_aparelhos ar --repeticoes 3 --espera 10
 ```
+
+## Notificação e autorrelato (etapa 4)
+
+- A resposta de `POST /v1/amostras` traz `notificacao` pronta. Notifica ao subir de nível e,
+  no mesmo estado, no máximo a cada `cooldown_notif_min` (30 min).
+- Botões: `TOCAR_AUDIO` (só com `tipo_som = CELULAR`) e `ESTOU_BEM`.
+- "Estou bem": estado NORMAL, ambiente restaurado e ações e avisos suspensos por 30 min.
+- "Estou estressado": no mínimo LEVE (aciona as ações de LEVE se estava NORMAL).
+- Após um autorrelato, o tempo mínimo entre mudanças conta a partir do relato.

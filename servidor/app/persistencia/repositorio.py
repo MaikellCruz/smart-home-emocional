@@ -1,9 +1,9 @@
 """Acesso ao banco usado pelas rotas e pelos serviços."""
 
 from dataclasses import asdict, fields
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import delete, exists, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,7 @@ from app.inferencia.regras import NORMAL, RegrasConfig
 from app.persistencia.modelos import (
     AcaoExecutada,
     Amostra,
+    Autorrelato,
     Avaliacao,
     Dispositivo,
     Episodio,
@@ -253,3 +254,117 @@ def ultimos_parametros_ok(sessao: Session, episodio_id: int, dispositivo_id: int
         .order_by(AcaoExecutada.id.desc())
         .limit(1)
     ).first()
+
+
+# ---------- etapa 4: autorrelato, histórico, exclusão e retenção ----------
+
+SUSPENSAO_APOS_BEM_MIN = 30  # "Estou bem" suspende ações e avisos por 30 min (seção 6.3)
+
+
+def acoes_suspensas_ate(sessao: Session, usuario_id: int) -> datetime | None:
+    """Fim da suspensão se o último autorrelato for BEM e ainda estiver valendo."""
+    ultimo = sessao.scalars(
+        select(Autorrelato)
+        .where(Autorrelato.usuario_id == usuario_id)
+        .order_by(Autorrelato.momento.desc(), Autorrelato.id.desc())
+        .limit(1)
+    ).first()
+    if ultimo is None or ultimo.tipo != "BEM":
+        return None
+    return ultimo.momento + timedelta(minutes=SUSPENSAO_APOS_BEM_MIN)
+
+
+def ultima_amostra(sessao: Session, usuario_id: int) -> Amostra | None:
+    return sessao.scalars(
+        select(Amostra)
+        .where(Amostra.usuario_id == usuario_id)
+        .order_by(Amostra.momento.desc())
+        .limit(1)
+    ).first()
+
+
+def avaliacoes_entre(
+    sessao: Session, usuario_id: int, inicio: datetime, fim: datetime, limite: int
+) -> list[Avaliacao]:
+    return list(
+        sessao.scalars(
+            select(Avaliacao)
+            .where(Avaliacao.usuario_id == usuario_id, Avaliacao.janela_inicio >= inicio,
+                   Avaliacao.janela_inicio < fim)
+            .order_by(Avaliacao.janela_inicio.desc())
+            .limit(limite)
+        )
+    )[::-1]
+
+
+def episodios_entre(
+    sessao: Session, usuario_id: int, inicio: datetime, fim: datetime
+) -> list[Episodio]:
+    return list(
+        sessao.scalars(
+            select(Episodio)
+            .where(
+                Episodio.usuario_id == usuario_id,
+                Episodio.inicio < fim,
+                (Episodio.fim.is_(None)) | (Episodio.fim >= inicio),
+            )
+            .order_by(Episodio.inicio)
+        )
+    )
+
+
+def acoes_do_episodio(sessao: Session, episodio_id: int) -> list[AcaoExecutada]:
+    return list(
+        sessao.scalars(
+            select(AcaoExecutada)
+            .where(AcaoExecutada.episodio_id == episodio_id)
+            .order_by(AcaoExecutada.id)
+        )
+    )
+
+
+def autorrelatos_entre(
+    sessao: Session, usuario_id: int, inicio: datetime, fim: datetime
+) -> list[Autorrelato]:
+    return list(
+        sessao.scalars(
+            select(Autorrelato)
+            .where(Autorrelato.usuario_id == usuario_id, Autorrelato.momento >= inicio,
+                   Autorrelato.momento < fim)
+            .order_by(Autorrelato.momento)
+        )
+    )
+
+
+def apagar_amostras_antigas(sessao: Session, usuario_id: int, antes_de: datetime) -> int:
+    r = sessao.execute(
+        delete(Amostra).where(Amostra.usuario_id == usuario_id, Amostra.momento < antes_de)
+    )
+    return r.rowcount or 0
+
+
+def excluir_dados(sessao: Session, usuario_id: int) -> dict[str, int]:
+    """DELETE /v1/dados (LGPD): apaga os dados de saúde e tudo o que deriva deles.
+
+    Mantém o usuário, o consentimento, as preferências, as regras e os dispositivos.
+    """
+    eps = select(Episodio.id).where(Episodio.usuario_id == usuario_id)
+    contagem = {}
+    contagem["acoes"] = sessao.execute(
+        delete(AcaoExecutada).where(AcaoExecutada.episodio_id.in_(eps))).rowcount or 0
+    sessao.execute(delete(Snapshot).where(Snapshot.episodio_id.in_(eps)))
+    contagem["episodios"] = sessao.execute(
+        delete(Episodio).where(Episodio.usuario_id == usuario_id)).rowcount or 0
+    contagem["avaliacoes"] = sessao.execute(
+        delete(Avaliacao).where(Avaliacao.usuario_id == usuario_id)).rowcount or 0
+    contagem["linhas_de_base"] = sessao.execute(
+        delete(LinhaBase).where(LinhaBase.usuario_id == usuario_id)).rowcount or 0
+    contagem["amostras"] = sessao.execute(
+        delete(Amostra).where(Amostra.usuario_id == usuario_id)).rowcount or 0
+    contagem["autorrelatos"] = sessao.execute(
+        delete(Autorrelato).where(Autorrelato.usuario_id == usuario_id)).rowcount or 0
+    e = sessao.get(EstadoAtual, usuario_id)
+    if e is not None:
+        e.estado, e.seq_subida, e.seq_descida = NORMAL, 0, 0
+        e.ultima_mudanca = e.ultima_notificacao = None
+    return contagem

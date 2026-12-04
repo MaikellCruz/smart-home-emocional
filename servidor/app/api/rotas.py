@@ -1,4 +1,4 @@
-"""Rotas da versão 1 da API (etapas 1 a 3: saúde, consentimento, amostras e calibração)."""
+"""Rotas principais da API v1: saúde, consentimento, amostras e calibração."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.erros import ErroApi
 from app.api.esquemas import (
     AcaoResultado,
+    BotaoNotificacao,
     CalibracaoEntrada,
     ConsentimentoEntrada,
     LoteAmostras,
@@ -27,6 +28,7 @@ from app.persistencia.banco import obter_sessao
 from app.persistencia.modelos import LinhaBase, Usuario
 from app.servicos.ambiente import Ambiente, obter_ambiente
 from app.servicos.avaliacao import processar_amostras_novas
+from app.servicos.notificacao import NotificacaoDados
 
 roteador_publico = APIRouter(prefix="/v1")
 roteador = APIRouter(prefix="/v1", dependencies=[Depends(exigir_token)])
@@ -42,6 +44,15 @@ def usuario_atual(sessao: Session = Depends(obter_sessao)) -> Usuario:
     if usuario is None:  # só acontece se o banco for apagado com o servidor rodando
         raise ErroApi(500, "USUARIO_INEXISTENTE", "Usuário do sistema não encontrado.")
     return usuario
+
+
+def notificacao_saida(n: NotificacaoDados) -> Notificacao:
+    return Notificacao(
+        deve_notificar=n.deve_notificar,
+        titulo=n.titulo,
+        mensagem=n.mensagem,
+        botoes=[BotaoNotificacao(id=b.id, rotulo=b.rotulo) for b in n.botoes],
+    )
 
 
 def exigir_consentimento(usuario: Usuario) -> None:
@@ -90,7 +101,7 @@ def receber_amostras(
 
     Grava sem duplicar, aplica as regras e, se o estado mudou, aciona ou restaura os
     aparelhos (falha de aparelho não gera erro HTTP: vai na lista de ações).
-    O conteúdo da notificação entra na etapa 4.
+    A notificação vem pronta: o app só exibe (e só se deve_notificar for true).
     """
     exigir_consentimento(usuario)
 
@@ -105,6 +116,10 @@ def receber_amostras(
             [{"campo": f"amostras.{i}.momento", "problema": "horário no futuro"} for i in futuras],
         )
 
+    # Retenção: apaga as amostras brutas antigas antes de gravar o lote novo.
+    repositorio.apagar_amostras_antigas(
+        sessao, usuario.id, recebido_em - timedelta(days=obter_config().retencao_dias)
+    )
     gravados, duplicadas = repositorio.gravar_amostras(
         sessao,
         usuario.id,
@@ -127,7 +142,7 @@ def receber_amostras(
             AcaoResultado(tipo=a.tipo, status=a.status, motivo=a.motivo, erro=a.erro)
             for a in resultado.acoes
         ],
-        notificacao=Notificacao(deve_notificar=False),
+        notificacao=notificacao_saida(resultado.notificacao),
     )
 
 
