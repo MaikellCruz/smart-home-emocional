@@ -1,13 +1,16 @@
-"""Modelos ORM da etapa 1: USUARIO, AMOSTRA e ESTADO_ATUAL (seção 9 da especificação).
+"""Modelos ORM (seção 9 da especificação).
 
-As demais tabelas (LINHA_BASE, AVALIACAO, PREFERENCIAS, ...) entram nas próximas etapas.
+Etapa 1: USUARIO, AMOSTRA, ESTADO_ATUAL. Etapa 2: LINHA_BASE, AVALIACAO, REGRAS_CONFIG.
+As demais tabelas (PREFERENCIAS, DISPOSITIVO, EPISODIO, ...) entram nas próximas etapas.
 """
 
 from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     SmallInteger,
@@ -58,3 +61,65 @@ class EstadoAtual(Base):
     seq_subida: Mapped[int] = mapped_column(Integer, default=0)
     seq_descida: Mapped[int] = mapped_column(Integer, default=0)
     ultima_notificacao: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LinhaBase(Base):
+    """Linha de base pessoal. A vigente é a de maior vigente_desde."""
+
+    __tablename__ = "linha_base"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
+    mu: Mapped[float] = mapped_column(Float)
+    sigma: Mapped[float] = mapped_column(Float)
+    n_janelas: Mapped[int] = mapped_column(Integer)
+    origem: Mapped[str] = mapped_column(String(12))  # CALIBRACAO ou ATUALIZACAO
+    vigente_desde: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Avaliacao(Base):
+    """Resultado de cada janela de 10 min, inclusive as descartadas (com o motivo)."""
+
+    __tablename__ = "avaliacao"
+    # Cada janela é avaliada uma única vez.
+    __table_args__ = (
+        UniqueConstraint("usuario_id", "janela_inicio", name="uq_avaliacao_usuario_janela"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
+    linha_base_id: Mapped[int | None] = mapped_column(ForeignKey("linha_base.id"))
+    janela_inicio: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    janela_fim: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    fc_media: Mapped[float] = mapped_column(Float)
+    passos: Mapped[int] = mapped_column(Integer)
+    qtd_amostras: Mapped[int] = mapped_column(Integer)
+    descartada: Mapped[bool] = mapped_column(Boolean)
+    motivo_descarte: Mapped[str | None] = mapped_column(String(20))
+    z: Mapped[float | None] = mapped_column(Float)
+    estado: Mapped[str] = mapped_column(String(10))
+    mudou: Mapped[bool] = mapped_column(Boolean)
+    avaliado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RegrasConfigModelo(Base):
+    """Parâmetros das regras (RNF03). Os nomes das colunas são os de RegrasConfig."""
+
+    __tablename__ = "regras_config"
+
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), primary_key=True)
+    janela_min: Mapped[int] = mapped_column(Integer)
+    min_amostras: Mapped[int] = mapped_column(Integer)
+    max_passos: Mapped[int] = mapped_column(Integer)
+    sigma_min: Mapped[float] = mapped_column(Float)
+    z_leve: Mapped[float] = mapped_column(Float)
+    z_elevado: Mapped[float] = mapped_column(Float)
+    z_saida_leve: Mapped[float] = mapped_column(Float)
+    z_saida_elevado: Mapped[float] = mapped_column(Float)
+    seq_subida: Mapped[int] = mapped_column(Integer)
+    seq_descida: Mapped[int] = mapped_column(Integer)
+    tempo_min_mudanca_min: Mapped[int] = mapped_column(Integer)
+    cooldown_notif_min: Mapped[int] = mapped_column(Integer)
+    min_janelas_calibracao: Mapped[int] = mapped_column(Integer)
+    dias_atualizacao_base: Mapped[int] = mapped_column(Integer)
+    intervalo_atualizacao_base_h: Mapped[int] = mapped_column(Integer)

@@ -1,0 +1,40 @@
+{
+ "limiares": {
+  "1.5": {
+   "falso_alarme_prob": 0.18585,
+   "falsos_por_8h": 0.19985,
+   "det_leve": 0.97715,
+   "lat_leve_med": 30.09571450642519,
+   "lat_leve_p90": 49.38110763869096
+  },
+  "2.0": {
+   "falso_alarme_prob": 0.0239,
+   "falsos_por_8h": 0.0241,
+   "det_leve": 0.9076,
+   "lat_leve_med": 33.847282332168774,
+   "lat_leve_p90": 58.12518426209267
+  },
+  "2.5": {
+   "falso_alarme_prob": 0.00205,
+   "falsos_por_8h": 0.00205,
+   "det_leve": 0.67545,
+   "lat_leve_med": 39.4229818530522,
+   "lat_leve_p90": 64.3712092507995
+  }
+ },
+ "estresse10": {
+  "det": 0.97715,
+  "med": 30.09571450642519,
+  "p90": 49.38110763869096,
+  "volta_med": 46.74962011735058,
+  "volta_p90": 86.84589010562263
+ },
+ "estresse16": {
+  "det_leve": 0.9998,
+  "det_elev": 0.9344,
+  "leve_med": 27.113646709100124,
+  "elev_med": 49.189482140173325,
+  "elev_p90": 64.05417054867199
+ },
+ "movimento_transicoes": 0
+}

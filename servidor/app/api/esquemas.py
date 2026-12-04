@@ -76,3 +76,31 @@ class RespostaConsentimento(BaseModel):
 class RespostaSaude(BaseModel):
     status: Literal["ok"]
     banco: Literal["ok", "falha"]
+
+
+# ---------- POST e GET /v1/calibracao ----------
+
+class CalibracaoEntrada(BaseModel):
+    """Período de repouso usado para calcular a linha de base (inicio <= momento < fim)."""
+
+    inicio: AwareDatetime
+    fim: AwareDatetime
+
+
+class RespostaCalibracao(BaseModel):
+    mu: float
+    sigma: float
+    n_janelas: int
+    origem: Literal["CALIBRACAO", "ATUALIZACAO"]
+    vigente_desde: datetime
+
+
+class RespostaLinhaBaseAtual(BaseModel):
+    """GET /v1/calibracao: linha de base vigente (calibrado=false se ainda não houver)."""
+
+    calibrado: bool
+    mu: float | None = None
+    sigma: float | None = None
+    n_janelas: int | None = None
+    origem: Literal["CALIBRACAO", "ATUALIZACAO"] | None = None
+    vigente_desde: datetime | None = None

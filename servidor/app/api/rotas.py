@@ -1,4 +1,4 @@
-"""Rotas da versão 1 da API (etapa 1: saúde, consentimento e amostras)."""
+"""Rotas da versão 1 da API (etapas 1 e 2: saúde, consentimento, amostras e calibração)."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -8,18 +8,23 @@ from sqlalchemy.orm import Session
 
 from app.api.erros import ErroApi
 from app.api.esquemas import (
+    CalibracaoEntrada,
     ConsentimentoEntrada,
     LoteAmostras,
     Notificacao,
     RespostaAmostras,
+    RespostaCalibracao,
     RespostaConsentimento,
+    RespostaLinhaBaseAtual,
     RespostaSaude,
 )
 from app.api.seguranca import exigir_token
 from app.config import obter_config
+from app.inferencia.janelas import CalibracaoInsuficiente, calcular_linha_base, montar_janelas
 from app.persistencia import repositorio
 from app.persistencia.banco import obter_sessao
-from app.persistencia.modelos import EstadoAtual, Usuario
+from app.persistencia.modelos import LinhaBase, Usuario
+from app.servicos.avaliacao import processar_amostras_novas
 
 roteador_publico = APIRouter(prefix="/v1")
 roteador = APIRouter(prefix="/v1", dependencies=[Depends(exigir_token)])
@@ -35,6 +40,15 @@ def usuario_atual(sessao: Session = Depends(obter_sessao)) -> Usuario:
     if usuario is None:  # só acontece se o banco for apagado com o servidor rodando
         raise ErroApi(500, "USUARIO_INEXISTENTE", "Usuário do sistema não encontrado.")
     return usuario
+
+
+def exigir_consentimento(usuario: Usuario) -> None:
+    if usuario.consentimento_em is None:
+        raise ErroApi(
+            403,
+            "SEM_CONSENTIMENTO",
+            "O usuário ainda não deu consentimento para a coleta dos dados.",
+        )
 
 
 @roteador_publico.get("/saude", response_model=RespostaSaude)
@@ -69,17 +83,12 @@ def receber_amostras(
     sessao: Session = Depends(obter_sessao),
     usuario: Usuario = Depends(usuario_atual),
 ) -> RespostaAmostras:
-    """Recebe um lote de amostras e devolve o estado atual.
+    """Recebe um lote de amostras, avalia as janelas novas e devolve o estado.
 
-    Etapa 1: valida, grava sem duplicar e devolve o estado guardado.
-    A avaliação pelas regras e a atuação entram nas etapas 2 a 4.
+    Etapa 2: grava sem duplicar e aplica as regras. As ações nos aparelhos e o
+    conteúdo da notificação entram nas etapas 3 e 4.
     """
-    if usuario.consentimento_em is None:
-        raise ErroApi(
-            403,
-            "SEM_CONSENTIMENTO",
-            "O usuário ainda não deu consentimento para a coleta dos dados.",
-        )
+    exigir_consentimento(usuario)
 
     recebido_em = agora()
     limite = recebido_em + timedelta(minutes=obter_config().tolerancia_futuro_min)
@@ -92,25 +101,88 @@ def receber_amostras(
             [{"campo": f"amostras.{i}.momento", "problema": "horário no futuro"} for i in futuras],
         )
 
-    recebidas, duplicadas = repositorio.gravar_amostras(
+    gravados, duplicadas = repositorio.gravar_amostras(
         sessao,
         usuario.id,
         [(a.momento, a.fc_bpm, a.passos) for a in lote.amostras],
         recebido_em,
     )
-    estado = sessao.get(EstadoAtual, usuario.id)
+    resultado = processar_amostras_novas(sessao, usuario.id, gravados, agora())
     sessao.commit()
 
-    estado_txt = estado.estado if estado else "NORMAL"
     return RespostaAmostras(
         lote_id=lote.lote_id,
-        recebidas=recebidas,
+        recebidas=len(gravados),
         duplicadas=duplicadas,
         avaliado_em=agora(),
-        estado=estado_txt,
-        estado_anterior=estado_txt,
-        mudou=False,
-        z=None,
+        estado=resultado.estado,
+        estado_anterior=resultado.estado_anterior,
+        mudou=resultado.mudou,
+        z=round(resultado.z, 2) if resultado.z is not None else None,
         acoes=[],
         notificacao=Notificacao(deve_notificar=False),
+    )
+
+
+@roteador.post("/calibracao", response_model=RespostaCalibracao)
+def calibrar(
+    entrada: CalibracaoEntrada,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(usuario_atual),
+) -> RespostaCalibracao:
+    """Calcula a linha de base (mu, sigma) a partir de um período de repouso (UC02, RF12)."""
+    exigir_consentimento(usuario)
+    if entrada.inicio >= entrada.fim:
+        raise ErroApi(
+            400,
+            "PERIODO_INVALIDO",
+            "O início do período deve ser anterior ao fim.",
+            [{"campo": "inicio", "problema": "deve ser anterior a fim"}],
+        )
+    regras = repositorio.obter_regras(sessao, usuario.id)
+    amostras = repositorio.amostras_entre(sessao, usuario.id, entrada.inicio, entrada.fim)
+    try:
+        r = calcular_linha_base(montar_janelas(amostras, regras.janela_min), regras)
+    except CalibracaoInsuficiente as e:
+        raise ErroApi(
+            422,
+            e.codigo,
+            e.mensagem,
+            [{"janelas_validas": e.validas, "janelas_descartadas": e.descartadas}],
+        ) from e
+    base = LinhaBase(
+        usuario_id=usuario.id,
+        mu=r.mu,
+        sigma=r.sigma,
+        n_janelas=r.n_janelas,
+        origem="CALIBRACAO",
+        vigente_desde=agora(),
+    )
+    sessao.add(base)
+    sessao.commit()
+    return RespostaCalibracao(
+        mu=round(base.mu, 2),
+        sigma=round(base.sigma, 2),
+        n_janelas=base.n_janelas,
+        origem="CALIBRACAO",
+        vigente_desde=base.vigente_desde,
+    )
+
+
+@roteador.get("/calibracao", response_model=RespostaLinhaBaseAtual)
+def linha_base_atual(
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(usuario_atual),
+) -> RespostaLinhaBaseAtual:
+    """Linha de base vigente, para a tela de calibração do app."""
+    base = repositorio.linha_base_vigente(sessao, usuario.id)
+    if base is None:
+        return RespostaLinhaBaseAtual(calibrado=False)
+    return RespostaLinhaBaseAtual(
+        calibrado=True,
+        mu=round(base.mu, 2),
+        sigma=round(base.sigma, 2),
+        n_janelas=base.n_janelas,
+        origem=base.origem,
+        vigente_desde=base.vigente_desde,
     )
