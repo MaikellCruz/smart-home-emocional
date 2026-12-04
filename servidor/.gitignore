@@ -1,0 +1,8 @@
+# Segredos (senhas e token) — nunca versionar
+.env
+
+# Ambiente virtual e caches do Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
