@@ -72,6 +72,11 @@ class HASimulado:
 
     def chamar_servico(self, dominio: str, servico: str, dados: dict[str, Any]) -> None:
         eid = dados["entity_id"]
+        if (dominio, servico) == ("homeassistant", "update_entity"):
+            self._verificar(eid)
+            with self._trava:
+                self.chamadas.append((dominio, servico, dict(dados)))
+            return  # só pede para reler a nuvem; o estado simulado já está atualizado
         self._verificar(eid)
         with self._trava:
             self.chamadas.append((dominio, servico, dict(dados)))

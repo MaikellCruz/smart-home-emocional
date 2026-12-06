@@ -32,8 +32,8 @@ public class SincronizacaoWorker extends Worker {
     public Result doWork() {
         Config config = new Config(getApplicationContext());
         try {
+            // o Sincronizador também mostra a notificação devolvida pelo servidor
             new Sincronizador(getApplicationContext()).executar();
-            // A exibição da notificação devolvida pelo servidor entra na etapa 6.
         } catch (ErroServidor e) {
             config.setUltimoResumo(agora() + " (automático) " + e.paraUsuario());
         } catch (Exception e) {

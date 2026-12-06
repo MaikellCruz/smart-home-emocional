@@ -16,7 +16,8 @@ from typing import Any
 from app.inferencia.regras import ELEVADO, LEVE
 
 MENSAGEM_VOZ = (
-    "Sua frequência cardíaca está acima do seu padrão. Que tal uma pausa para respirar?"
+    "Olá. Sua frequência cardíaca está um pouco acima do seu padrão. "
+    "Que tal fazer uma pausa? Respire fundo, devagar, algumas vezes. Está tudo bem."
 )
 LUZ_PARAMETROS = {"temperatura_cor_k": 2700, "brilho_pct": 40}
 

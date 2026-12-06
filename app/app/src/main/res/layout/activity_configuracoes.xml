@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configurações: servidor, permissões, consentimento, diagnóstico (T01), regras e exclusão de dados. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Configurações e diagnóstico"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Endereço do servidor" />
+
+        <EditText
+            android:id="@+id/campoUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="http://192.168.3.X:8000"
+            android:inputType="textUri" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Token de acesso (API_TOKEN do .env)" />
+
+        <EditText
+            android:id="@+id/campoToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword" />
+
+        <Button
+            android:id="@+id/botaoSalvar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Salvar e testar conexão" />
+
+        <Button
+            android:id="@+id/botaoPermissoes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Permitir leitura no Health Connect" />
+
+        <Button
+            android:id="@+id/botaoConsentimento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3. Dar consentimento ao servidor" />
+
+        <Button
+            android:id="@+id/botaoBrutos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ver dados do Health Connect (últimas 3 h)" />
+
+        <Button
+            android:id="@+id/botaoSincronizar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sincronizar agora" />
+
+        <Switch
+            android:id="@+id/chaveAutomatico"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Sincronização automática (a cada 15 min)" />
+
+        <!-- Regras (RNF03): os dois parâmetros mais prováveis de ajuste -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Regras (avançado)"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Limiar de entrada em atenção leve (z_leve)" />
+
+        <EditText
+            android:id="@+id/campoZLeve"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Máximo de passos por janela de 10 min (acima disso, descarta)" />
+
+        <EditText
+            android:id="@+id/campoMaxPassos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+
+        <Button
+            android:id="@+id/botaoSalvarRegras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Salvar regras" />
+
+        <TextView
+            android:id="@+id/textoRegras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textSize="12sp" />
+
+        <!-- Privacidade (LGPD) -->
+        <Button
+            android:id="@+id/botaoExcluir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Excluir meus dados do servidor" />
+
+        <Button
+            android:id="@+id/botaoPrivacidade"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Política de privacidade" />
+
+        <TextView
+            android:id="@+id/textoStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="monospace"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>

@@ -19,6 +19,8 @@ from tests.fakes import HASimulado, estado_luz
 
 TODOS = {"LUZ", "AR", "VOZ"}
 
+AtuadorArCondicionado.ESPERA_ATUALIZACAO_S = 0  # nos testes não há nuvem para esperar
+
 
 @pytest.fixture
 def ha():
@@ -193,3 +195,31 @@ def test_parametros_do_ar_seguem_preferencia():
         ELEVADO, PreferenciasDados(temp_alvo_ar=23.5), 31.0, TODOS)
     ar = next(a for a in acoes if a.tipo == "AR")
     assert ar.parametros == {"modo": "cool", "temperatura": 23.5}
+
+
+def test_restaura_mesmo_com_atraso_da_nuvem(ha):
+    """O comando foi aceito, mas o estado ainda aparece como antes: restaura mesmo assim."""
+    g = GerenciadorAtuadores()
+    ar = AtuadorArCondicionado(ha, "climate.ar")
+    ha.estados["climate.ar"] = {"state": "cool", "attributes": {"temperature": 25.0}}
+    snap = ar.capturar_estado()
+    # simula a nuvem da LG: aceitou o comando, mas o Home Assistant ainda mostra 25
+    r = g.restaurar([ItemRestauracao("AR", ar, snap, {"modo": "cool", "temperatura": 24.0})])
+    assert r[0].status == SUCESSO
+    assert ha.chamadas[-1] == ("climate", "set_temperature",
+                               {"entity_id": "climate.ar", "temperature": 25.0})
+
+
+def test_igual_ao_snapshot():
+    ha = HASimulado()
+    luz = AtuadorLuz(ha, "light.l")
+    snap = luz.capturar_estado()
+    assert luz.igual_ao_snapshot(luz.capturar_estado(), snap)
+    luz.executar(LUZ_PARAMETROS)
+    assert not luz.igual_ao_snapshot(luz.capturar_estado(), snap)
+
+
+def test_ar_pede_atualizacao_antes_de_fotografar(ha, monkeypatch):
+    monkeypatch.setattr(AtuadorArCondicionado, "ESPERA_ATUALIZACAO_S", 0)
+    AtuadorArCondicionado(ha, "climate.ar").capturar_estado()
+    assert ha.chamadas[0] == ("homeassistant", "update_entity", {"entity_id": "climate.ar"})

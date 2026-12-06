@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player de áudio relaxante (RF10). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Áudio relaxante"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textoSituacao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#33888888"
+            android:padding="12dp"
+            android:text="Parado"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/botaoRuido"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Tocar ruído marrom" />
+
+        <Button
+            android:id="@+id/botaoMusica"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tocar música escolhida" />
+
+        <Button
+            android:id="@+id/botaoEscolher"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Escolher música no celular" />
+
+        <TextView
+            android:id="@+id/textoMusica"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/botaoPausar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Pausar" />
+
+            <Button
+                android:id="@+id/botaoContinuar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Continuar" />
+
+            <Button
+                android:id="@+id/botaoParar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Parar" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Volume" />
+
+        <SeekBar
+            android:id="@+id/barraVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="40" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Desligar automaticamente" />
+
+        <RadioGroup
+            android:id="@+id/grupoTempo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/tempoNunca"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Não" />
+
+            <RadioButton
+                android:id="@+id/tempo15"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="15 min" />
+
+            <RadioButton
+                android:id="@+id/tempo30"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="30 min" />
+
+            <RadioButton
+                android:id="@+id/tempo60"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="60 min" />
+        </RadioGroup>
+    </LinearLayout>
+</ScrollView>

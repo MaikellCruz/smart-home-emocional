@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calibração da linha de base (UC02, RF12). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Calibração"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="A calibração calcula o seu padrão de frequência cardíaca em repouso (média e desvio-padrão). Escolha um período recente em que você esteve em repouso, por exemplo dormindo. São necessárias pelo menos 12 janelas de 10 minutos sem movimento (cerca de 2 horas)." />
+
+        <TextView
+            android:id="@+id/textoAtual"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#33888888"
+            android:padding="12dp"
+            android:text="Carregando..." />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Período de repouso" />
+
+        <RadioGroup
+            android:id="@+id/grupoPeriodo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/opcaoUltimas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="As últimas horas (escolha abaixo)" />
+
+            <RadioButton
+                android:id="@+id/opcaoNoite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="A última noite (00:00 às 06:00)" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/textoHoras"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Últimas 3 horas" />
+
+        <SeekBar
+            android:id="@+id/barraHoras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="10"
+            android:progress="1" />
+
+        <Button
+            android:id="@+id/botaoCalibrar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Calibrar" />
+
+        <TextView
+            android:id="@+id/textoResultado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
+</ScrollView>

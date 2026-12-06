@@ -17,6 +17,7 @@ os.environ["DATABASE_URL"] = _cfg.database_url_teste
 os.environ["HA_ENTIDADE_LUZ"] = "light.teste"
 os.environ["HA_ENTIDADE_AR"] = "climate.teste"
 os.environ["HA_ENTIDADE_VOZ"] = ""  # sem Echo Dot, como hoje no projeto
+os.environ["MODO_DEMONSTRACAO"] = "false"  # os testes ligam o modo demo só quando precisam
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -26,6 +27,9 @@ from app.persistencia.banco import Base, engine  # noqa: E402
 from app.servicos.ambiente import Ambiente, obter_ambiente  # noqa: E402
 from tests.ajudantes import calibrar, enviar  # noqa: E402
 from tests.fakes import ClimaSimulado, HASimulado  # noqa: E402
+from app.atuadores.atuadores import AtuadorArCondicionado  # noqa: E402
+
+AtuadorArCondicionado.ESPERA_ATUALIZACAO_S = 0  # nos testes não há nuvem para esperar
 
 TOKEN = _cfg.api_token
 

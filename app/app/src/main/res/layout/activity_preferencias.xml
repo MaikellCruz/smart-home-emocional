@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Preferências (UC01, RF07, RF11). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Preferências"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Ajustes automáticos da casa"
+            android:textStyle="bold" />
+
+        <Switch
+            android:id="@+id/chaveLuz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Luz mais quente e suave" />
+
+        <Switch
+            android:id="@+id/chaveAr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ar-condicionado (em atenção elevada, se fizer calor)" />
+
+        <Switch
+            android:id="@+id/chaveVoz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Aviso falado no Echo Dot" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Som relaxante"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/grupoSom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/somCelular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Áudio no celular (botão na notificação)" />
+
+            <RadioButton
+                android:id="@+id/somAlexa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rotina da Alexa (experimental)" />
+
+            <RadioButton
+                android:id="@+id/somNenhum"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nenhum" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Áudio no celular ao tocar pela notificação" />
+
+        <RadioGroup
+            android:id="@+id/grupoAudio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/audioRuido"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ruído marrom" />
+
+            <RadioButton
+                android:id="@+id/audioMusica"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Música escolhida (no player)" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/campoRotina"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nome da rotina da Alexa"
+            android:inputType="text" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Ligar o ar a partir de (temperatura externa, °C)" />
+
+        <EditText
+            android:id="@+id/campoLimite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Temperatura do ar (°C, de 18 a 30)" />
+
+        <EditText
+            android:id="@+id/campoAlvo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal" />
+
+        <Button
+            android:id="@+id/botaoSalvar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Salvar" />
+    </LinearLayout>
+</ScrollView>

@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -79,6 +80,82 @@ public class ClienteServidor {
         }
     }
 
+    /** GET /v1/estado: dados do painel. */
+    public JSONObject estado() throws ErroServidor {
+        return requisitar("GET", "/v1/estado", null, true);
+    }
+
+    /** POST /v1/autorrelato com tipo BEM ou ESTRESSADO, no instante atual. */
+    public JSONObject autorrelato(String tipo) throws ErroServidor {
+        try {
+            return requisitar("POST", "/v1/autorrelato", new JSONObject()
+                    .put("tipo", tipo).put("momento", iso(Instant.now())), true);
+        } catch (JSONException e) {
+            throw new ErroServidor(0, "JSON", e.getMessage());
+        }
+    }
+
+    public JSONObject lerPreferencias() throws ErroServidor {
+        return requisitar("GET", "/v1/preferencias", null, true);
+    }
+
+    public JSONObject gravarPreferencias(JSONObject prefs) throws ErroServidor {
+        return requisitar("PUT", "/v1/preferencias", prefs, true);
+    }
+
+    public JSONObject lerRegras() throws ErroServidor {
+        return requisitar("GET", "/v1/regras", null, true);
+    }
+
+    public JSONObject gravarRegras(JSONObject regras) throws ErroServidor {
+        return requisitar("PUT", "/v1/regras", regras, true);
+    }
+
+    /** GET /v1/calibracao: linha de base vigente. */
+    public JSONObject linhaDeBase() throws ErroServidor {
+        return requisitar("GET", "/v1/calibracao", null, true);
+    }
+
+    /** POST /v1/calibracao: calcula a linha de base com o período de repouso informado. */
+    public JSONObject calibrar(Instant inicio, Instant fim) throws ErroServidor {
+        try {
+            return requisitar("POST", "/v1/calibracao", new JSONObject()
+                    .put("inicio", iso(inicio)).put("fim", iso(fim)), true);
+        } catch (JSONException e) {
+            throw new ErroServidor(0, "JSON", e.getMessage());
+        }
+    }
+
+    public JSONObject historico(Instant inicio, Instant fim) throws ErroServidor {
+        try {
+            String q = "?inicio=" + URLEncoder.encode(iso(inicio), "UTF-8")
+                    + "&fim=" + URLEncoder.encode(iso(fim), "UTF-8") + "&limite=1000";
+            return requisitar("GET", "/v1/historico" + q, null, true);
+        } catch (java.io.UnsupportedEncodingException e) {
+            throw new ErroServidor(0, "URL", e.getMessage());
+        }
+    }
+
+    /** POST /v1/episodios/atual/restaurar ("Desfazer ambiente"). */
+    public JSONObject desfazerAmbiente() throws ErroServidor {
+        return requisitar("POST", "/v1/episodios/atual/restaurar", null, true);
+    }
+
+    /** DELETE /v1/dados (LGPD). */
+    public JSONObject excluirDados() throws ErroServidor {
+        return requisitar("DELETE", "/v1/dados", null, true);
+    }
+
+    /** POST /v1/demo/estado (só funciona com MODO_DEMONSTRACAO=true no servidor). */
+    public JSONObject demoEstado(String estado) throws ErroServidor {
+        try {
+            return requisitar("POST", "/v1/demo/estado",
+                    new JSONObject().put("estado", estado), true);
+        } catch (JSONException e) {
+            throw new ErroServidor(0, "JSON", e.getMessage());
+        }
+    }
+
     // ---------- HTTP ----------
 
     private JSONObject requisitar(String metodo, String caminho, JSONObject corpo,
@@ -95,6 +172,9 @@ public class ClienteServidor {
             con.setRequestProperty("Accept", "application/json");
             if (autenticar) {
                 con.setRequestProperty("Authorization", "Bearer " + token);
+            }
+            if (corpo == null && ("POST".equals(metodo) || "PUT".equals(metodo))) {
+                corpo = new JSONObject(); // POST sem corpo: envia {} (Content-Length explícito)
             }
             if (corpo != null) {
                 byte[] bytes = corpo.toString().getBytes(StandardCharsets.UTF_8);

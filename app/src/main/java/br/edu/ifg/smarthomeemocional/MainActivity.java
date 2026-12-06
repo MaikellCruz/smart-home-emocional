@@ -1,251 +1,235 @@
 package br.edu.ifg.smarthomeemocional;
 
-import android.health.connect.datatypes.HeartRateRecord;
-import android.health.connect.datatypes.StepsRecord;
+import android.Manifest;
+import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.EditText;
+import android.view.View;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
- * Etapa 5: configuração do servidor, permissões, consentimento e diagnóstico da coleta (T01).
- * Todo acesso a rede e ao Health Connect roda em segundo plano (executor), nunca na
- * thread principal; o resultado volta para a tela com runOnUiThread.
+ * Painel inicial: estado atual, última FC, autorrelato, pausa, "Desfazer" e navegação.
+ * Na primeira abertura sem servidor configurado, leva direto às Configurações.
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends TelaBase {
 
-    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private Config config;
-    private LeitorHealthConnect leitor;
-    private TextView textoStatus;
-    private EditText campoUrl;
-    private EditText campoToken;
+    private TextView textoEstado;
+    private TextView textoExplicacao;
+    private TextView textoUltimaFc;
+    private TextView textoAvisos;
+    private TextView textoSincronizacao;
+    private View cartaoEstado;
+    private View botaoDesfazer;
+    private View painelDemo;
+    private Switch chavePausar;
+    private boolean atualizandoChave;
 
-    private ActivityResultLauncher<String[]> pedirPermissoes;
+    private ActivityResultLauncher<String> pedirNotificacoes;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(barras.left, barras.top, barras.right, barras.bottom);
-            return insets;
-        });
+        definirLayout(R.layout.activity_main);
+        Notificador.criarCanais(this);
 
-        config = new Config(this);
-        leitor = new LeitorHealthConnect(this);
-        textoStatus = findViewById(R.id.textoStatus);
-        campoUrl = findViewById(R.id.campoUrl);
-        campoToken = findViewById(R.id.campoToken);
-        campoUrl.setText(config.getUrlServidor());
-        campoToken.setText(config.getToken());
+        textoEstado = findViewById(R.id.textoEstado);
+        textoExplicacao = findViewById(R.id.textoExplicacao);
+        textoUltimaFc = findViewById(R.id.textoUltimaFc);
+        textoAvisos = findViewById(R.id.textoAvisos);
+        textoSincronizacao = findViewById(R.id.textoSincronizacao);
+        cartaoEstado = findViewById(R.id.cartaoEstado);
+        botaoDesfazer = findViewById(R.id.botaoDesfazer);
+        painelDemo = findViewById(R.id.painelDemo);
+        chavePausar = findViewById(R.id.chavePausar);
 
-        // As permissões do Health Connect são permissões de execução comuns no Android 14+:
-        // o pedido abre a tela de permissões do Health Connect.
-        pedirPermissoes = registerForActivityResult(
-                new ActivityResultContracts.RequestMultiplePermissions(),
-                resultado -> mostrar(textoPermissoes(resultado)));
+        pedirNotificacoes = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), concedida -> {
+                    if (!concedida) {
+                        avisar("Sem permissão de notificação, os avisos não aparecem.");
+                    }
+                });
+        if (!Notificador.podeNotificar(this)) {
+            pedirNotificacoes.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
 
-        Button botaoSalvar = findViewById(R.id.botaoSalvar);
-        botaoSalvar.setOnClickListener(v -> salvarETestar());
-        findViewById(R.id.botaoPermissoes).setOnClickListener(v -> {
-            if (!leitor.disponivel()) {
-                mostrar("Health Connect indisponível neste aparelho (exige Android 14+).");
-                return;
-            }
-            pedirPermissoes.launch(LeitorHealthConnect.PERMISSOES);
-        });
-        findViewById(R.id.botaoConsentimento).setOnClickListener(v -> darConsentimento());
-        findViewById(R.id.botaoBrutos).setOnClickListener(v -> verDadosBrutos());
-        findViewById(R.id.botaoSincronizar).setOnClickListener(v -> sincronizarAgora());
-
-        Switch chave = findViewById(R.id.chaveAutomatico);
-        chave.setChecked(config.isAutomatico());
-        chave.setOnCheckedChangeListener((b, ligado) -> {
-            config.setAutomatico(ligado);
-            if (ligado) {
-                SincronizacaoWorker.agendar(this);
-                mostrar("Sincronização automática ligada (a cada ~15 min).");
-            } else {
-                SincronizacaoWorker.cancelar(this);
-                mostrar("Sincronização automática desligada.");
+        findViewById(R.id.botaoBem).setOnClickListener(v -> autorrelato("BEM"));
+        findViewById(R.id.botaoEstressado).setOnClickListener(v -> autorrelato("ESTRESSADO"));
+        botaoDesfazer.setOnClickListener(v -> desfazer());
+        findViewById(R.id.botaoSincronizar).setOnClickListener(v -> sincronizar());
+        chavePausar.setOnCheckedChangeListener((b, ligado) -> {
+            if (!atualizandoChave) {
+                pausar(ligado);
             }
         });
+
+        findViewById(R.id.botaoPlayer).setOnClickListener(v -> abrir(PlayerActivity.class));
+        findViewById(R.id.botaoHistorico).setOnClickListener(v -> abrir(HistoricoActivity.class));
+        findViewById(R.id.botaoCalibracao).setOnClickListener(v -> abrir(CalibracaoActivity.class));
+        findViewById(R.id.botaoPreferencias).setOnClickListener(v -> abrir(PreferenciasActivity.class));
+        findViewById(R.id.botaoConfiguracoes).setOnClickListener(v -> abrir(ConfiguracoesActivity.class));
+
+        findViewById(R.id.botaoDemoNormal).setOnClickListener(v -> demo("NORMAL"));
+        findViewById(R.id.botaoDemoLeve).setOnClickListener(v -> demo("LEVE"));
+        findViewById(R.id.botaoDemoElevado).setOnClickListener(v -> demo("ELEVADO"));
+
+        if (config.getUrlServidor().isEmpty()) {
+            abrir(ConfiguracoesActivity.class);
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        mostrar(estadoGeral() + "\n\nÚltima sincronização:\n" + config.getUltimoResumo());
+        textoSincronizacao.setText(config.getUltimoResumo());
+        atualizar();
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
+    private void abrir(Class<?> tela) {
+        startActivity(new Intent(this, tela));
     }
 
-    // ---------- ações dos botões ----------
+    // ---------- painel ----------
 
-    private void salvarETestar() {
-        config.salvarServidor(campoUrl.getText().toString(), campoToken.getText().toString());
-        mostrar("Testando " + config.getUrlServidor() + " ...");
-        executor.execute(() -> {
-            String msg;
-            try {
-                JSONObject r = ClienteServidor.de(config).saude();
-                msg = "Conexão OK. Servidor: " + r.optString("status")
-                        + ", banco: " + r.optString("banco");
-            } catch (ErroServidor e) {
-                msg = e.paraUsuario() + "\n\nConfira: celular e notebook na mesma rede, "
-                        + "endereço com :8000, servidor ligado com --host 0.0.0.0 e "
-                        + "firewall do Windows liberado.";
-            }
-            mostrarDeFundo(msg);
-        });
-    }
-
-    private void darConsentimento() {
-        mostrar("Enviando consentimento...");
-        executor.execute(() -> {
-            String msg;
-            try {
-                JSONObject r = ClienteServidor.de(config).consentimento(true);
-                msg = "Consentimento registrado em " + r.optString("consentimento_em");
-            } catch (ErroServidor e) {
-                msg = e.paraUsuario();
-            }
-            mostrarDeFundo(msg);
-        });
-    }
-
-    private void verDadosBrutos() {
-        if (!leitor.temPermissoesDeLeitura()) {
-            mostrar("Primeiro permita a leitura no Health Connect (botão 2).");
+    private void atualizar() {
+        if (config.getUrlServidor().isEmpty()) {
+            textoEstado.setText("Configure o servidor");
+            textoExplicacao.setText("Toque em \"Configurações e diagnóstico\".");
             return;
         }
-        mostrar("Lendo o Health Connect...");
-        executor.execute(() -> {
-            StringBuilder sb = new StringBuilder();
-            Instant fim = Instant.now();
-            Instant inicio = fim.minus(Duration.ofHours(3));
-            try {
-                List<HeartRateRecord> fc = leitor.lerFrequencia(inicio, fim);
-                sb.append("FREQUÊNCIA CARDÍACA (").append(fc.size()).append(" registros)\n");
-                for (HeartRateRecord r : fc) {
-                    for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
-                        sb.append("  ").append(hora(s.getTime())).append("  ")
-                                .append(s.getBeatsPerMinute()).append(" bpm\n");
-                    }
-                }
-                List<StepsRecord> passos = leitor.lerPassos(inicio, fim);
-                passos.sort(Comparator.comparing(StepsRecord::getStartTime));
-                sb.append("\nPASSOS (").append(passos.size()).append(" registros)\n");
-                for (StepsRecord p : passos) {
-                    sb.append("  ").append(hora(p.getStartTime())).append(" → ")
-                            .append(hora(p.getEndTime())).append("  ")
-                            .append(p.getCount()).append(" passos\n");
-                }
-                // Prévia: mesmo cálculo do envio, sem gravar a base de passos
-                LeitorHealthConnect.Leitura l = leitor.lerParaEnvio(
-                        inicio, fim, config.getUltimaAmostraEnviada(), config.getBasePassos());
-                sb.append("\nAMOSTRAS QUE SERIAM ENVIADAS (").append(l.amostras.size())
-                        .append(l.passos.usouProporcional ? ", passos proporcionais" : ", passos por diferença")
-                        .append(")\n");
-                for (Amostra a : l.amostras) {
-                    boolean nova = l.passos.passosPorAmostra.containsKey(a.momento);
-                    sb.append("  ").append(hora(a.momento)).append("  ").append(a.fcBpm)
-                            .append(" bpm  ").append(nova ? a.passos + " passos" : "já enviada")
-                            .append('\n');
-                }
-            } catch (Exception e) {
-                sb.append("Falha ao ler: ").append(e.getClass().getSimpleName())
-                        .append(": ").append(e.getMessage());
-            }
-            mostrarDeFundo(sb.toString());
+        rodar(() -> cliente().estado(), this::mostrarEstado);
+    }
+
+    private void mostrarEstado(JSONObject e) {
+        String estado = e.optString("estado", "NORMAL");
+        switch (estado) {
+            case "LEVE":
+                textoEstado.setText("Atenção leve");
+                textoExplicacao.setText("Sua frequência cardíaca está acima do seu padrão.");
+                cartaoEstado.setBackgroundColor(Color.parseColor("#55FFB300"));
+                break;
+            case "ELEVADO":
+                textoEstado.setText("Atenção elevada");
+                textoExplicacao.setText("Sua frequência cardíaca está bem acima do seu padrão. "
+                        + "Que tal uma pausa?");
+                cartaoEstado.setBackgroundColor(Color.parseColor("#55E53935"));
+                break;
+            default:
+                textoEstado.setText("Normal");
+                textoExplicacao.setText("Sua frequência cardíaca está dentro do seu padrão.");
+                cartaoEstado.setBackgroundColor(Color.parseColor("#3343A047"));
+        }
+
+        JSONObject ultima = e.optJSONObject("ultima_amostra");
+        if (ultima != null) {
+            textoUltimaFc.setText("Última medição: " + ultima.optInt("fc_bpm") + " bpm às "
+                    + hora(ultima.optString("momento")) + " (recebida às "
+                    + hora(ultima.optString("recebido_em")) + ")");
+        } else {
+            textoUltimaFc.setText("Nenhuma medição recebida ainda.");
+        }
+
+        StringBuilder avisos = new StringBuilder();
+        if (!e.optBoolean("consentimento")) {
+            avisos.append("• Consentimento pendente (Configurações).\n");
+        }
+        if (!e.optBoolean("calibrado")) {
+            avisos.append("• Calibração pendente: o estado não é avaliado até calibrar.\n");
+        }
+        if (!e.isNull("acoes_suspensas_ate")) {
+            avisos.append("• Avisos e ajustes pausados até ")
+                    .append(hora(e.optString("acoes_suspensas_ate"))).append(" (\"Estou bem\").\n");
+        }
+        if (e.optBoolean("episodio_em_andamento")) {
+            avisos.append("• O ambiente foi ajustado pelo sistema.\n");
+        }
+        textoAvisos.setText(avisos.toString().trim());
+        textoAvisos.setVisibility(avisos.length() == 0 ? View.GONE : View.VISIBLE);
+
+        botaoDesfazer.setVisibility(e.optBoolean("episodio_em_andamento") ? View.VISIBLE : View.GONE);
+        painelDemo.setVisibility(e.optBoolean("modo_demonstracao") ? View.VISIBLE : View.GONE);
+        atualizandoChave = true;
+        chavePausar.setChecked(e.optBoolean("pausado"));
+        atualizandoChave = false;
+    }
+
+    // ---------- ações ----------
+
+    private void autorrelato(String tipo) {
+        rodar(() -> cliente().autorrelato(tipo), r -> {
+            avisar("BEM".equals(tipo)
+                    ? "Registrado. Avisos e ajustes pausados por 30 min."
+                    : "Registrado. Estado: " + r.optString("estado") + resumoAcoes(r.optJSONArray("acoes")));
+            atualizar();
         });
     }
 
-    private void sincronizarAgora() {
-        mostrar("Sincronizando...");
-        executor.execute(() -> {
-            String msg;
-            try {
-                Sincronizador.Resultado r = new Sincronizador(this).executar();
-                msg = r.resumo;
-            } catch (ErroServidor e) {
-                msg = e.paraUsuario();
-                config.setUltimoResumo(msg);
-            } catch (Exception e) {
-                msg = "Falha: " + e.getMessage();
-                config.setUltimoResumo(msg);
-            }
-            mostrarDeFundo(msg);
+    private void desfazer() {
+        rodar(() -> cliente().desfazerAmbiente(), r -> {
+            avisar(r.optBoolean("restaurado") ? "Ambiente restaurado."
+                    : "Restauração parcial:" + resumoAcoes(r.optJSONArray("resultados")));
+            atualizar();
+        });
+    }
+
+    private void pausar(boolean pausado) {
+        rodar(() -> {
+            JSONObject prefs = cliente().lerPreferencias();
+            prefs.put("pausado", pausado);
+            return cliente().gravarPreferencias(prefs);
+        }, r -> avisar(pausado ? "Automações pausadas." : "Automações retomadas."));
+    }
+
+    private void sincronizar() {
+        textoSincronizacao.setText("Sincronizando...");
+        rodar(() -> new Sincronizador(this).executar(), r -> {
+            textoSincronizacao.setText(r.resumo);
+            atualizar();
+        });
+    }
+
+    private void demo(String estado) {
+        rodar(() -> cliente().demoEstado(estado), r -> {
+            Notificador.mostrarSeHouver(this, r);
+            avisar("Demonstração: " + r.optString("estado") + resumoAcoes(r.optJSONArray("acoes")));
+            atualizar();
         });
     }
 
     // ---------- textos ----------
 
-    private String estadoGeral() {
-        if (!leitor.disponivel()) {
-            return "Health Connect indisponível (exige Android 14+).";
+    static String resumoAcoes(JSONArray acoes) {
+        if (acoes == null || acoes.length() == 0) {
+            return "";
         }
-        return "Servidor: " + (config.getUrlServidor().isEmpty() ? "não configurado"
-                : config.getUrlServidor()) + "\n"
-                + "Permissão FC: " + simNao(leitor.temPermissao(LeitorHealthConnect.PERM_FC)) + "\n"
-                + "Permissão passos: " + simNao(leitor.temPermissao(LeitorHealthConnect.PERM_PASSOS))
-                + "\n"
-                + "Leitura em segundo plano: "
-                + simNao(leitor.temPermissao(LeitorHealthConnect.PERM_SEGUNDO_PLANO)) + "\n"
-                + "Sincronização automática: " + (config.isAutomatico() ? "ligada" : "desligada");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < acoes.length(); i++) {
+            JSONObject a = acoes.optJSONObject(i);
+            if (a != null) {
+                sb.append("\n").append(a.optString("tipo")).append(": ").append(a.optString("status"));
+            }
+        }
+        return sb.toString();
     }
 
-    private String textoPermissoes(Map<String, Boolean> resultado) {
-        return "Permissões após o pedido:\n" + estadoGeral()
-                + (leitor.temPermissao(LeitorHealthConnect.PERM_SEGUNDO_PLANO) ? ""
-                : "\n\nSem a leitura em segundo plano, a sincronização automática não "
-                + "consegue ler o Health Connect com o app fechado.");
-    }
-
-    private static String simNao(boolean v) {
-        return v ? "sim" : "NÃO";
-    }
-
-    private static String hora(Instant t) {
-        return LocalTime.ofInstant(t, ZoneId.systemDefault()).format(HORA);
-    }
-
-    private void mostrar(String texto) {
-        textoStatus.setText(texto);
-    }
-
-    private void mostrarDeFundo(String texto) {
-        runOnUiThread(() -> mostrar(texto));
+    static String hora(String iso) {
+        try {
+            return OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault())
+                    .format(HORA);
+        } catch (Exception e) {
+            return "?";
+        }
     }
 }

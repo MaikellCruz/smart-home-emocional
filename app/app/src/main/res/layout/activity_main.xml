@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Etapa 5: tela de configuração e diagnóstico (T01). A interface final vem na etapa 6. -->
+<!-- Painel inicial (Figura de telas do Cap. V, seção 5.6). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -14,79 +14,183 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Smart Home Emocional — diagnóstico"
-            android:textSize="20sp"
+            android:text="Smart Home Emocional"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Cartão do estado -->
+        <LinearLayout
+            android:id="@+id/cartaoEstado"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Endereço do servidor" />
+            android:background="#33888888"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <EditText
-            android:id="@+id/campoUrl"
+            <TextView
+                android:id="@+id/textoEstado"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/textoExplicacao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Carregando..." />
+
+            <TextView
+                android:id="@+id/textoUltimaFc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/textoAvisos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textStyle="italic" />
+        </LinearLayout>
+
+        <!-- Autorrelato (RF08) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="http://192.168.3.X:8000"
-            android:inputType="textUri" />
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Token de acesso (API_TOKEN do .env)" />
+            <Button
+                android:id="@+id/botaoBem"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Estou bem" />
 
-        <EditText
-            android:id="@+id/campoToken"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPassword" />
+            <Button
+                android:id="@+id/botaoEstressado"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="Estou estressado" />
+        </LinearLayout>
 
         <Button
-            android:id="@+id/botaoSalvar"
+            android:id="@+id/botaoDesfazer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="1. Salvar e testar conexão" />
+            android:text="Desfazer ajustes do ambiente"
+            android:visibility="gone" />
 
-        <Button
-            android:id="@+id/botaoPermissoes"
+        <Switch
+            android:id="@+id/chavePausar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="2. Permitir leitura no Health Connect" />
-
-        <Button
-            android:id="@+id/botaoConsentimento"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="3. Dar consentimento ao servidor" />
-
-        <Button
-            android:id="@+id/botaoBrutos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Ver dados do Health Connect (últimas 3 h)" />
+            android:layout_marginTop="8dp"
+            android:text="Pausar automações da casa" />
 
         <Button
             android:id="@+id/botaoSincronizar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:text="Sincronizar agora" />
 
-        <Switch
-            android:id="@+id/chaveAutomatico"
+        <TextView
+            android:id="@+id/textoSincronizacao"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Sincronização automática (a cada 15 min)" />
+            android:fontFamily="monospace"
+            android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/textoStatus"
+        <!-- Navegação -->
+        <Button
+            android:id="@+id/botaoPlayer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:fontFamily="monospace"
-            android:textIsSelectable="true"
-            android:textSize="13sp" />
+            android:text="Áudio relaxante" />
 
+        <Button
+            android:id="@+id/botaoHistorico"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Histórico" />
+
+        <Button
+            android:id="@+id/botaoCalibracao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Calibração" />
+
+        <Button
+            android:id="@+id/botaoPreferencias"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Preferências" />
+
+        <Button
+            android:id="@+id/botaoConfiguracoes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Configurações e diagnóstico" />
+
+        <!-- Modo demonstração: só aparece com MODO_DEMONSTRACAO=true no servidor -->
+        <LinearLayout
+            android:id="@+id/painelDemo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#33FFB300"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="MODO DEMONSTRAÇÃO — estado forçado, sem dados reais"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/botaoDemoNormal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Normal" />
+
+                <Button
+                    android:id="@+id/botaoDemoLeve"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Leve" />
+
+                <Button
+                    android:id="@+id/botaoDemoElevado"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Elevado" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Uso não clínico: o sistema compara sua frequência cardíaca com o seu próprio padrão e não faz diagnóstico."
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

@@ -79,6 +79,24 @@ public class Config {
         prefs.edit().putString("ultimo_resumo", texto).apply();
     }
 
+    /** Música escolhida pelo usuário para o player (URI do arquivo), ou "" se nenhuma. */
+    public String getMusica() {
+        return prefs.getString("musica", "");
+    }
+
+    public void setMusica(String uri) {
+        prefs.edit().putString("musica", uri).apply();
+    }
+
+    /** Áudio tocado pelo botão da notificação: "RUIDO" (padrão) ou "MUSICA". */
+    public String getAudioPadrao() {
+        return prefs.getString("audio_padrao", "RUIDO");
+    }
+
+    public void setAudioPadrao(String tipo) {
+        prefs.edit().putString("audio_padrao", tipo).apply();
+    }
+
     public boolean isAutomatico() {
         return prefs.getBoolean("automatico", false);
     }

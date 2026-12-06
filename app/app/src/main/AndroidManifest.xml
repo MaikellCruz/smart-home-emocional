@@ -4,8 +4,11 @@
 
     <!-- Rede: enviar as amostras ao servidor local -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Notificações (Android 13+); usadas na etapa 6 -->
+    <!-- Notificações (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Áudio relaxante em serviço de primeiro plano do tipo reprodução de mídia -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!-- Health Connect: SOMENTE frequência cardíaca e passos (minimização de dados, LGPD) -->
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
@@ -33,6 +36,26 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".ConfiguracoesActivity" android:exported="false" />
+        <activity android:name=".CalibracaoActivity" android:exported="false" />
+        <activity android:name=".PreferenciasActivity" android:exported="false" />
+        <activity android:name=".HistoricoActivity" android:exported="false" />
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <!-- Botão "Estou bem" da notificação -->
+        <receiver
+            android:name=".AcaoNotificacaoReceiver"
+            android:exported="false" />
+
+        <!-- Ruído marrom / música em primeiro plano -->
+        <service
+            android:name=".AudioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Tela de política de privacidade aberta pelo Health Connect.
              Sem ela, o Android 14+ não concede as permissões de saúde. -->

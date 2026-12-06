@@ -96,6 +96,8 @@ public class Sincronizador {
                 + (leitura.passos.usouProporcional
                 ? "\n(passos: primeira leitura, estimativa proporcional)" : "");
         config.setUltimoResumo(r.resumo);
+        // RF05: mostra a notificação que o servidor mandou (se deve_notificar = true)
+        Notificador.mostrarSeHouver(contexto, r.ultimaResposta);
         return r;
     }
 

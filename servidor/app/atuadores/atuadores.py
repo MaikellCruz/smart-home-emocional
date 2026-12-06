@@ -7,6 +7,7 @@ restaurá-lo e dizer se o aparelho ainda está como o sistema deixou
 
 from __future__ import annotations
 
+import time
 from typing import Any, Protocol
 
 from app.atuadores.interface import ClienteHA
@@ -22,6 +23,8 @@ class Atuador(Protocol):
     def restaurar(self, snapshot: dict[str, Any]) -> None: ...
 
     def corresponde(self, estado: dict[str, Any], parametros: dict[str, Any]) -> bool: ...
+
+    def igual_ao_snapshot(self, estado: dict[str, Any], snapshot: dict[str, Any]) -> bool: ...
 
 
 class AtuadorLuz:
@@ -82,6 +85,19 @@ class AtuadorLuz:
             return abs(k - parametros["temperatura_cor_k"]) <= 300
         return True
 
+    def igual_ao_snapshot(self, estado: dict[str, Any], snapshot: dict[str, Any]) -> bool:
+        if estado.get("state") != snapshot.get("state"):
+            return False
+        if estado.get("state") == "off":
+            return True
+        b1, b2 = estado.get("brightness"), snapshot.get("brightness")
+        if b1 is not None and b2 is not None and abs(b1 - b2) > 15:
+            return False
+        k1, k2 = estado.get("color_temp_kelvin"), snapshot.get("color_temp_kelvin")
+        if k1 is not None and k2 is not None and abs(k1 - k2) > 300:
+            return False
+        return True
+
 
 class AtuadorArCondicionado:
     """Ar-condicionado (climate.*). Modo frio e temperatura alvo."""
@@ -102,7 +118,18 @@ class AtuadorArCondicionado:
             {"entity_id": self.entity_id, "temperature": parametros["temperatura"]},
         )
 
+    # Antes de fotografar o estado, pede ao Home Assistant que consulte a nuvem da LG de novo
+    # (homeassistant.update_entity). Mudanças feitas pelo controle remoto ou pelo app LG
+    # ThinQ podem demorar a chegar ao Home Assistant; sem isso, a foto sairia desatualizada.
+    ESPERA_ATUALIZACAO_S = 3.0
+
     def capturar_estado(self) -> dict[str, Any]:
+        try:
+            self.cliente.chamar_servico(
+                "homeassistant", "update_entity", {"entity_id": self.entity_id})
+            time.sleep(self.ESPERA_ATUALIZACAO_S)
+        except Exception:  # noqa: BLE001 - se não der para atualizar, lê o que houver
+            pass
         e = self.cliente.obter_estado(self.entity_id)
         return {"state": e.get("state"), "temperature": e.get("attributes", {}).get("temperature")}
 
@@ -122,6 +149,12 @@ class AtuadorArCondicionado:
             return False
         t = estado.get("temperature")
         return t is None or abs(float(t) - float(parametros["temperatura"])) < 0.6
+
+    def igual_ao_snapshot(self, estado: dict[str, Any], snapshot: dict[str, Any]) -> bool:
+        if estado.get("state") != snapshot.get("state"):
+            return False
+        t1, t2 = estado.get("temperature"), snapshot.get("temperature")
+        return t1 is None or t2 is None or abs(float(t1) - float(t2)) < 0.6
 
 
 class AtuadorVoz:
@@ -150,6 +183,9 @@ class AtuadorVoz:
         return None
 
     def corresponde(self, estado: dict[str, Any], parametros: dict[str, Any]) -> bool:
+        return True
+
+    def igual_ao_snapshot(self, estado: dict[str, Any], snapshot: dict[str, Any]) -> bool:
         return True
 
 

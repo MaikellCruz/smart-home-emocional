@@ -90,7 +90,11 @@ class GerenciadorAtuadores:
         ini = _agora()
         try:
             atual = item.atuador.capturar_estado()
-            if not item.atuador.corresponde(atual, item.parametros_comandados):
+            # Alteração manual = o aparelho não está nem como o sistema deixou nem como
+            # estava antes. Se ainda aparece como antes, é atraso da nuvem (LG ThinQ, Tuya)
+            # em refletir o comando: restaura mesmo assim, para garantir o estado original.
+            if not item.atuador.corresponde(atual, item.parametros_comandados) and \
+                    not item.atuador.igual_ao_snapshot(atual, item.snapshot):
                 return Execucao(item.tipo, IGNORADA, ini, _agora(),
                                 motivo="aparelho alterado manualmente; mantido como está")
             item.atuador.restaurar(item.snapshot)
