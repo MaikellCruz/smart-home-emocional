@@ -26,7 +26,9 @@ class RegrasConfig:
 
     janela_min: int = 10
     min_amostras: int = 1
-    max_passos: int = 20
+    # 80 passos por janela de 10 min (~480/h). Ajustado depois do T01: o Haylou Fun grava
+    # passos em blocos de 1 h; o app calcula os passos por janela pela diferença entre lotes.
+    max_passos: int = 80
     sigma_min: float = 3.0
     z_leve: float = 1.5
     z_elevado: float = 3.0

@@ -71,7 +71,7 @@ def test_equivalencia_com_a_simulacao():
             if rng.random() < 0.08:
                 nivel = rng.choice([0, 0, 6, 10, 16, 25])
             fc = rng.gauss(sim.MU + nivel, sim.SIGMA)
-            passos = 60 if rng.random() < 0.1 else rng.randint(0, 15)
+            passos = 120 if rng.random() < 0.1 else rng.randint(0, 60)
             m_ref = sim.passo(ref, i * sim.STEP, fc, passos, sim.P)
             r = inferidor.avaliar(janela(i, fc, passos), BASE, maq, regras)
             assert maq.estado == ref["estado"]
@@ -180,8 +180,8 @@ def test_histerese_entre_saida_e_entrada():
 
 
 def test_movimento_descarta_sem_mexer_nos_contadores():
-    estados, maq = rodar([77.5, 95, 77.5], passos=[0, 60, 0])
-    # a janela com 60 passos não conta nem zera a sequência
+    estados, maq = rodar([77.5, 95, 77.5], passos=[0, 120, 0])
+    # a janela com 120 passos não conta nem zera a sequência
     assert estados == [NORMAL, NORMAL, LEVE]
 
 
@@ -191,7 +191,7 @@ def test_sem_linha_de_base_descarta():
 
 
 def test_motivo_movimento():
-    r = InferidorPorRegras().avaliar(janela(0, 90, 21), BASE, MaquinaDeEstados(), RegrasConfig())
+    r = InferidorPorRegras().avaliar(janela(0, 90, 81), BASE, MaquinaDeEstados(), RegrasConfig())
     assert (r.descartada, r.motivo) == (True, MOVIMENTO)
 
 
@@ -237,7 +237,7 @@ def test_calibracao_insuficiente():
 
 
 def test_calibracao_com_muito_movimento():
-    js = [janela(i, 70, 60 if i % 3 else 0) for i in range(30)]
+    js = [janela(i, 70, 120 if i % 3 else 0) for i in range(30)]
     with pytest.raises(CalibracaoInsuficiente) as e:
         calcular_linha_base(js, RegrasConfig())
     assert e.value.codigo == "MOVIMENTO_EXCESSIVO"

@@ -5,7 +5,7 @@ import random, statistics, json
 
 # ---- parâmetros das regras (valores iniciais do TCC) ----
 P = dict(z_leve=1.5, z_elev=3.0, z_sai_leve=1.0, z_sai_elev=2.5,
-         seq_subida=2, seq_descida=3, max_passos=20, sigma_min=3.0, t_min_mudanca=20)
+         seq_subida=2, seq_descida=3, max_passos=80, sigma_min=3.0, t_min_mudanca=20)
 MU, SIGMA = 70.0, 4.0          # linha de base pessoal (hipótese: repouso 70 ± 4 bpm)
 STEP = 10                      # intervalo entre amostras (min), como observado no relógio
 
@@ -78,12 +78,13 @@ def estresse(n, p, rng, delta, dur=60, horizonte=240):
     return dict(det_leve=det/n, det_elev=det_e/n, leve=lat_leve, elev=lat_elev, volta=lat_volta)
 
 def movimento(n, p, rng):
-    """Esforço físico: FC +25 bpm com 60 passos por janela (deve ser descartado)."""
+    """Esforço físico: FC +25 bpm com 120 passos por janela (deve ser descartado).
+    (Antes: 60 passos com limite de 20; o limite passou a 80 depois do teste T01.)"""
     k = 0
     for _ in range(n):
         s = novo()
         for i in range(48):
-            if passo(s, i*STEP, rng.gauss(MU+25, SIGMA), 60, p): k += 1
+            if passo(s, i*STEP, rng.gauss(MU+25, SIGMA), 120, p): k += 1
     return k
 
 if __name__ == '__main__':

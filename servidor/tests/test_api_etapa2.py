@@ -22,7 +22,7 @@ def avaliacoes():
 def test_regras_padrao_criadas(cliente):
     with SessaoLocal() as s:
         r = s.scalars(select(RegrasConfigModelo)).one()
-        assert (r.z_leve, r.z_elevado, r.max_passos, r.janela_min) == (1.5, 3.0, 20, 10)
+        assert (r.z_leve, r.z_elevado, r.max_passos, r.janela_min) == (1.5, 3.0, 80, 10)
 
 
 def test_sem_calibracao_janelas_descartadas(com_consentimento, cab):
@@ -56,7 +56,7 @@ def test_calibracao_insuficiente(com_consentimento, cab):
 
 
 def test_calibracao_com_movimento(com_consentimento, cab):
-    enviar(com_consentimento, cab, [(i, 70, 0 if i % 3 == 0 else 80) for i in range(30)])
+    enviar(com_consentimento, cab, [(i, 70, 0 if i % 3 == 0 else 120) for i in range(30)])
     r = calibrar(com_consentimento, cab, 0, 30)
     assert r.status_code == 422
     assert r.json()["erro"]["codigo"] == "MOVIMENTO_EXCESSIVO"
@@ -86,7 +86,7 @@ def test_uma_janela_alta_nao_muda(calibrado, cab):
 
 
 def test_movimento_nao_gera_estresse(calibrado, cab):
-    d = enviar(calibrado, cab, [(12, 95, 60), (13, 95, 60), (14, 95, 60)])
+    d = enviar(calibrado, cab, [(12, 95, 120), (13, 95, 120), (14, 95, 120)])
     assert d["estado"] == "NORMAL"
     novas = [a for a in avaliacoes() if a.janela_inicio >= P0 + timedelta(minutes=120)]
     assert [a.motivo_descarte for a in novas] == ["MOVIMENTO"] * 3

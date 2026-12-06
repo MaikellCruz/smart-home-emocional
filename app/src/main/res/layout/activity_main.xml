@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Etapa 5: tela de configuração e diagnóstico (T01). A interface final vem na etapa 6. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Smart Home Emocional — diagnóstico"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Endereço do servidor" />
+
+        <EditText
+            android:id="@+id/campoUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="http://192.168.3.X:8000"
+            android:inputType="textUri" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Token de acesso (API_TOKEN do .env)" />
+
+        <EditText
+            android:id="@+id/campoToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword" />
+
+        <Button
+            android:id="@+id/botaoSalvar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Salvar e testar conexão" />
+
+        <Button
+            android:id="@+id/botaoPermissoes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Permitir leitura no Health Connect" />
+
+        <Button
+            android:id="@+id/botaoConsentimento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3. Dar consentimento ao servidor" />
+
+        <Button
+            android:id="@+id/botaoBrutos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ver dados do Health Connect (últimas 3 h)" />
+
+        <Button
+            android:id="@+id/botaoSincronizar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sincronizar agora" />
+
+        <Switch
+            android:id="@+id/chaveAutomatico"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Sincronização automática (a cada 15 min)" />
+
+        <TextView
+            android:id="@+id/textoStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="monospace"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  O servidor do protótipo roda na rede local por HTTP (sem certificado).
+  O Android bloqueia HTTP por padrão; esta configuração o libera.
+  LIMITAÇÃO (RNF02): o tráfego não é criptografado. A proteção é o token de acesso
+  e o uso restrito à rede local. HTTPS fica como trabalho futuro.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
