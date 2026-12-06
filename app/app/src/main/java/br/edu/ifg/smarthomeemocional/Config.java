@@ -45,6 +45,32 @@ public class Config {
         prefs.edit().putLong("ultimo_envio", instante.toEpochMilli()).apply();
     }
 
+    /** Momento da última medição de FC enviada com sucesso (null = nenhuma). */
+    public Instant getUltimaAmostraEnviada() {
+        long ms = prefs.getLong("ultima_amostra", -1);
+        return ms < 0 ? null : Instant.ofEpochMilli(ms);
+    }
+
+    /** Último total de passos visto por bloco de 1 h (ver CalculadoraPassos). */
+    public java.util.Map<Long, Long> getBasePassos() {
+        return CalculadoraPassos.baseDeTexto(prefs.getString("base_passos", ""));
+    }
+
+    /**
+     * Grava, juntos, o marco de leitura, a última medição enviada e a base de passos.
+     * Só é chamado depois que o servidor confirmou o recebimento.
+     */
+    public void confirmarEnvio(Instant leitura, Instant ultimaAmostra,
+                               java.util.Map<Long, Long> basePassos) {
+        SharedPreferences.Editor e = prefs.edit()
+                .putLong("ultimo_envio", leitura.toEpochMilli())
+                .putString("base_passos", CalculadoraPassos.baseParaTexto(basePassos));
+        if (ultimaAmostra != null) {
+            e.putLong("ultima_amostra", ultimaAmostra.toEpochMilli());
+        }
+        e.apply();
+    }
+
     public String getUltimoResumo() {
         return prefs.getString("ultimo_resumo", "Nenhuma sincronização ainda.");
     }

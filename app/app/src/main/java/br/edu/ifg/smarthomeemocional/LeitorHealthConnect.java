@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
@@ -38,9 +39,6 @@ public class LeitorHealthConnect {
 
     /** Permissões pedidas ao usuário (somente leitura de FC e passos + segundo plano). */
     public static final String[] PERMISSOES = {PERM_FC, PERM_PASSOS, PERM_SEGUNDO_PLANO};
-
-    /** Janela usada para associar passos a cada amostra (igual à do servidor). */
-    public static final Duration JANELA = Duration.ofMinutes(10);
 
     private final Context contexto;
     private final HealthConnectManager hc;
@@ -114,61 +112,71 @@ public class LeitorHealthConnect {
     }
 
     /**
-     * Monta as amostras enviadas ao servidor: cada medição de FC recebe os passos da
-     * janela de 10 min (alinhada ao relógio, como no servidor) que a contém.
+     * Quanto antes do início a consulta de FC começa. O Haylou Fun grava a FC como UM
+     * registro longo com várias medições dentro; se o filtro de tempo considerar o início
+     * do registro, uma consulta curta (ex.: última hora) não o encontraria. Por isso a
+     * consulta pega registros desde 24 h antes e as medições são filtradas aqui.
      */
-    public List<Amostra> lerAmostras(Instant inicio, Instant fim) throws Exception {
-        List<HeartRateRecord> registrosFc = lerFrequencia(inicio, fim);
-        // passos: lê um pouco antes para cobrir a janela da primeira amostra
-        List<StepsRecord> registrosPassos = lerPassos(inicio.minus(JANELA), fim);
+    static final Duration MARGEM_REGISTRO_FC = Duration.ofHours(24);
 
-        List<Amostra> amostras = new ArrayList<>();
-        for (HeartRateRecord r : registrosFc) {
+    /** Medições de FC (momento → bpm) no intervalo [inicio, fim), em ordem de tempo. */
+    public List<Amostra> lerMedicoesFc(Instant inicio, Instant fim) throws Exception {
+        List<Amostra> medicoes = new ArrayList<>();
+        for (HeartRateRecord r : lerFrequencia(inicio.minus(MARGEM_REGISTRO_FC), fim)) {
             for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
                 Instant t = s.getTime();
-                if (t.isBefore(inicio) || !t.isBefore(fim)) {
-                    continue;
+                if (!t.isBefore(inicio) && t.isBefore(fim)) {
+                    medicoes.add(new Amostra(t, (int) s.getBeatsPerMinute(), 0));
                 }
-                Instant iniJanela = inicioDaJanela(t);
-                int passos = passosNoIntervalo(registrosPassos, iniJanela, iniJanela.plus(JANELA));
-                amostras.add(new Amostra(t, (int) s.getBeatsPerMinute(), passos));
             }
         }
-        amostras.sort(Comparator.comparing(a -> a.momento));
-        return amostras;
+        medicoes.sort(Comparator.comparing(a -> a.momento));
+        return medicoes;
     }
 
-    /** Início da janela de 10 min alinhada ao relógio (14:00, 14:10, ...). */
-    public static Instant inicioDaJanela(Instant t) {
-        long seg = JANELA.getSeconds();
-        long epoca = t.getEpochSecond();
-        return Instant.ofEpochSecond(epoca - Math.floorMod(epoca, seg));
+    /** Registros de passos convertidos para a CalculadoraPassos. */
+    public List<CalculadoraPassos.Registro> lerRegistrosPassos(Instant inicio, Instant fim)
+            throws Exception {
+        List<CalculadoraPassos.Registro> lista = new ArrayList<>();
+        for (StepsRecord r : lerPassos(inicio, fim)) {
+            lista.add(new CalculadoraPassos.Registro(r.getStartTime(), r.getEndTime(), r.getCount()));
+        }
+        return lista;
+    }
+
+    /** Pacote lido para um envio: amostras com passos e a base a gravar se der certo. */
+    public static class Leitura {
+        public List<Amostra> amostras;
+        public CalculadoraPassos.Resultado passos;
+        public Instant ultimaNova;
     }
 
     /**
-     * Soma os passos dos registros que se sobrepõem a [ini, fim), proporcionalmente à
-     * sobreposição (um registro de 20 min com 100 passos que cobre metade da janela
-     * contribui com 50). Registro sem duração conta inteiro se estiver dentro da janela.
+     * Monta as amostras a enviar. Medições já enviadas (momento <= ultimaEnviada) seguem
+     * de novo, por segurança, com 0 passos: o servidor as reconhece como repetidas.
+     * As novas recebem os passos calculados pela CalculadoraPassos.
      */
-    public static int passosNoIntervalo(List<StepsRecord> registros, Instant ini, Instant fim) {
-        double soma = 0;
-        for (StepsRecord r : registros) {
-            Instant a = r.getStartTime();
-            Instant b = r.getEndTime();
-            long duracao = Duration.between(a, b).toMillis();
-            if (duracao <= 0) {
-                if (!a.isBefore(ini) && a.isBefore(fim)) {
-                    soma += r.getCount();
-                }
-                continue;
-            }
-            Instant comeco = a.isAfter(ini) ? a : ini;
-            Instant termino = b.isBefore(fim) ? b : fim;
-            long sobreposicao = Duration.between(comeco, termino).toMillis();
-            if (sobreposicao > 0) {
-                soma += r.getCount() * (double) sobreposicao / duracao;
+    public Leitura lerParaEnvio(Instant inicio, Instant fim, Instant ultimaEnviada,
+                                Map<Long, Long> basePassos) throws Exception {
+        List<Amostra> medicoes = lerMedicoesFc(inicio, fim);
+        // blocos de passos de 1 h: lê desde 1 h antes para pegar o bloco da primeira medição
+        List<CalculadoraPassos.Registro> registros =
+                lerRegistrosPassos(inicio.minus(Duration.ofHours(1)), fim);
+
+        List<Instant> novas = new ArrayList<>();
+        for (Amostra m : medicoes) {
+            if (ultimaEnviada == null || m.momento.isAfter(ultimaEnviada)) {
+                novas.add(m.momento);
             }
         }
-        return (int) Math.round(soma);
+        Leitura l = new Leitura();
+        l.passos = CalculadoraPassos.calcular(novas, registros, basePassos, fim);
+        l.amostras = new ArrayList<>();
+        for (Amostra m : medicoes) {
+            Integer p = l.passos.passosPorAmostra.get(m.momento);
+            l.amostras.add(new Amostra(m.momento, m.fcBpm, p == null ? 0 : p));
+        }
+        l.ultimaNova = novas.isEmpty() ? null : novas.get(novas.size() - 1);
+        return l;
     }
 }

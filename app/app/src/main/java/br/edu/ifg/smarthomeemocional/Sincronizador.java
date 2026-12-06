@@ -21,6 +21,9 @@ import java.util.List;
  * sincroniza em lotes e grava amostras com horário passado). Se o envio falha, o marco
  * não avança e o próximo ciclo lê de novo. O servidor descarta repetidas (idempotência),
  * então nenhuma amostra se perde e nenhuma é contada duas vezes.
+ *
+ * Passos: calculados por diferença entre lotes (ver CalculadoraPassos). A base de passos
+ * só é gravada junto com o marco, depois que o servidor confirmou o envio.
  */
 public class Sincronizador {
 
@@ -45,8 +48,17 @@ public class Sincronizador {
         this.config = new Config(contexto);
     }
 
+    private static final Object TRAVA = new Object();
+
     /** Executa um ciclo. Bloqueia: chame fora da thread principal. */
     public Resultado executar() throws Exception {
+        // botão e tarefa automática não podem rodar ao mesmo tempo (a base de passos é única)
+        synchronized (TRAVA) {
+            return executarSemTrava();
+        }
+    }
+
+    private Resultado executarSemTrava() throws Exception {
         LeitorHealthConnect leitor = new LeitorHealthConnect(contexto);
         if (!leitor.disponivel()) {
             throw new IllegalStateException("Health Connect indisponível neste aparelho");
@@ -59,7 +71,9 @@ public class Sincronizador {
         Instant ultimo = config.getUltimoEnvio();
         Instant inicio = (ultimo == null) ? agora.minus(PRIMEIRA_LEITURA) : ultimo.minus(SOBREPOSICAO);
 
-        List<Amostra> amostras = leitor.lerAmostras(inicio, agora);
+        LeitorHealthConnect.Leitura leitura = leitor.lerParaEnvio(
+                inicio, agora, config.getUltimaAmostraEnviada(), config.getBasePassos());
+        List<Amostra> amostras = leitura.amostras;
         ClienteServidor cliente = ClienteServidor.de(config);
         Resultado r = new Resultado();
         r.lidas = amostras.size();
@@ -76,8 +90,11 @@ public class Sincronizador {
             i += MAX_POR_LOTE;
         } while (i < amostras.size());
 
-        config.setUltimoEnvio(agora); // só avança depois que todos os lotes deram certo
-        r.resumo = montarResumo(r, amostras);
+        // só avança depois que todos os lotes deram certo
+        config.confirmarEnvio(agora, leitura.ultimaNova, leitura.passos.novaBase);
+        r.resumo = montarResumo(r, amostras)
+                + (leitura.passos.usouProporcional
+                ? "\n(passos: primeira leitura, estimativa proporcional)" : "");
         config.setUltimoResumo(r.resumo);
         return r;
     }

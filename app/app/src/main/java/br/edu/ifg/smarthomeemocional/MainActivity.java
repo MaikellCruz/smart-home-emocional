@@ -172,11 +172,17 @@ public class MainActivity extends AppCompatActivity {
                             .append(hora(p.getEndTime())).append("  ")
                             .append(p.getCount()).append(" passos\n");
                 }
-                List<Amostra> amostras = leitor.lerAmostras(inicio, fim);
-                sb.append("\nAMOSTRAS QUE SERIAM ENVIADAS (").append(amostras.size()).append(")\n");
-                for (Amostra a : amostras) {
+                // Prévia: mesmo cálculo do envio, sem gravar a base de passos
+                LeitorHealthConnect.Leitura l = leitor.lerParaEnvio(
+                        inicio, fim, config.getUltimaAmostraEnviada(), config.getBasePassos());
+                sb.append("\nAMOSTRAS QUE SERIAM ENVIADAS (").append(l.amostras.size())
+                        .append(l.passos.usouProporcional ? ", passos proporcionais" : ", passos por diferença")
+                        .append(")\n");
+                for (Amostra a : l.amostras) {
+                    boolean nova = l.passos.passosPorAmostra.containsKey(a.momento);
                     sb.append("  ").append(hora(a.momento)).append("  ").append(a.fcBpm)
-                            .append(" bpm  ").append(a.passos).append(" passos na janela\n");
+                            .append(" bpm  ").append(nova ? a.passos + " passos" : "já enviada")
+                            .append('\n');
                 }
             } catch (Exception e) {
                 sb.append("Falha ao ler: ").append(e.getClass().getSimpleName())

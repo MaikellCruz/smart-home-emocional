@@ -111,10 +111,18 @@ public class LeitorHealthConnect {
         return lerTodos(StepsRecord.class, inicio, fim);
     }
 
+    /**
+     * Quanto antes do início a consulta de FC começa. O Haylou Fun grava a FC como UM
+     * registro longo com várias medições dentro; se o filtro de tempo considerar o início
+     * do registro, uma consulta curta (ex.: última hora) não o encontraria. Por isso a
+     * consulta pega registros desde 24 h antes e as medições são filtradas aqui.
+     */
+    static final Duration MARGEM_REGISTRO_FC = Duration.ofHours(24);
+
     /** Medições de FC (momento → bpm) no intervalo [inicio, fim), em ordem de tempo. */
     public List<Amostra> lerMedicoesFc(Instant inicio, Instant fim) throws Exception {
         List<Amostra> medicoes = new ArrayList<>();
-        for (HeartRateRecord r : lerFrequencia(inicio, fim)) {
+        for (HeartRateRecord r : lerFrequencia(inicio.minus(MARGEM_REGISTRO_FC), fim)) {
             for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
                 Instant t = s.getTime();
                 if (!t.isBefore(inicio) && t.isBefore(fim)) {
