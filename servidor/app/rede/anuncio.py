@@ -60,8 +60,12 @@ class AnuncioRede:
             properties={"id": self.servidor_id, "nome": self.nome_pc[:60], "versao": "1"},
             server=f"smarthome-{self.servidor_id[:8]}.local.",
         )
-        # Zeroconf novo a cada troca de rede: as interfaces são lidas na criação
-        self._zc = Zeroconf()
+        # Zeroconf novo a cada troca de rede. Só na interface da rede do celular: no Windows,
+        # adaptadores virtuais (VirtualBox, Hyper-V, Topaz Loopback, VPN) atrapalham o mDNS.
+        try:
+            self._zc = Zeroconf(interfaces=[ip])
+        except OSError:
+            self._zc = Zeroconf()
         self._zc.register_service(self._info, allow_name_change=True)
         self.ip_anunciado = ip
         log.info("Servidor anunciado na rede em %s:%s", ip, self.porta)

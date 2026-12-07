@@ -22,3 +22,14 @@ Esqueceu a senha da conta?
 Dois cliques em "Redefinir senha.bat" (nesta pasta) ou, no menu Iniciar,
 "Smart Home - Redefinir senha". Digite a nova senha duas vezes (ela não aparece
 enquanto você digita) e entre de novo no app com ela.
+
+Métricas do TCC
+---------------
+Dois cliques em "Gerar metricas.bat". Gera metricas\<data>\relatorio.md (tabelas
+prontas) e as planilhas .csv de cada teste. Para o T03, copie
+metricas\sessoes_t03_modelo.csv para metricas\sessoes_t03.csv e preencha suas sessões.
+
+Segurança
+---------
+Dois cliques em "Verificar seguranca.bat": confere senhas, Git, banco, firewall, rede,
+administrador e o usuário do Home Assistant, e roda os testes de segurança. Não mostra senhas.

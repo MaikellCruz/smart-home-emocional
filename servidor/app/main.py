@@ -7,6 +7,8 @@ Executar (na pasta "servidor", com o ambiente virtual ativo):
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import logging
+
 from fastapi import FastAPI
 
 from app.api.erros import registrar_tratadores
@@ -24,6 +26,16 @@ from app.servicos.ambiente import usar_ha_salvo
 from app.rede import identidade
 from app.rede.anuncio import AnuncioRede
 from app.rede.vigia import VigiaHA
+
+# mensagens do próprio servidor (ex.: "Servidor anunciado na rede em ...") vão para o
+# mesmo log do uvicorn (logs/servidor.log quando ligado pelo atalho)
+_log_app = logging.getLogger("app")
+if not _log_app.handlers:
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(levelname)s:     %(message)s"))
+    _log_app.addHandler(_h)
+    _log_app.setLevel(logging.INFO)
+    _log_app.propagate = False
 
 
 @asynccontextmanager
@@ -106,6 +118,33 @@ app = FastAPI(
     lifespan=ciclo_de_vida,
 )
 registrar_tratadores(app)
+
+# Segurança (auditoria da etapa 10):
+# - a documentação interativa (/docs, /redoc, /openapi.json) lista todas as rotas: só no
+#   próprio computador do servidor, não para quem está na rede;
+# - cabeçalhos que impedem a página do servidor de ser embutida em outro site (clickjacking),
+#   o navegador de "adivinhar" o tipo do conteúdo e o vazamento do endereço (com o código de
+#   login do Home Assistant) para outros sites.
+CAMINHOS_SO_LOCAIS = ("/docs", "/redoc", "/openapi.json")
+_LOCAIS = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+@app.middleware("http")
+async def seguranca_http(request, chamar):
+    from fastapi.responses import JSONResponse
+
+    if request.url.path.startswith(CAMINHOS_SO_LOCAIS) and (
+            request.client is None or request.client.host not in _LOCAIS):
+        return JSONResponse(status_code=403, content={"erro": {
+            "codigo": "SO_NO_SERVIDOR", "mensagem": "Disponível só no computador do servidor.",
+            "detalhes": []}})
+    resposta = await chamar(request)
+    resposta.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resposta.headers.setdefault("X-Frame-Options", "DENY")
+    resposta.headers.setdefault("Referrer-Policy", "no-referrer")
+    resposta.headers.setdefault("Cache-Control", "no-store")
+    return resposta
+
 app.include_router(roteador_publico)
 app.include_router(roteador)
 app.include_router(roteador_usuario)

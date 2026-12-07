@@ -9,3 +9,6 @@ __pycache__/
 
 # Registro do servidor (atalho do Windows)
 logs/
+
+# Relatórios de métricas (dados pessoais agregados): gerar de novo quando precisar
+metricas/*/

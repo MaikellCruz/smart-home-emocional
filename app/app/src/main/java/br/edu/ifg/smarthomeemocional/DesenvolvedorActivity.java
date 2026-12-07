@@ -12,6 +12,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.time.Duration;
@@ -80,6 +81,7 @@ public class DesenvolvedorActivity extends TelaBase {
         });
         findViewById(R.id.botaoConsentimento).setOnClickListener(v -> darConsentimento());
         findViewById(R.id.botaoBrutos).setOnClickListener(v -> verDadosBrutos());
+        findViewById(R.id.botaoJanelas).setOnClickListener(v -> verJanelas());
         findViewById(R.id.botaoSincronizar).setOnClickListener(v -> sincronizarAgora());
         findViewById(R.id.botaoAssistente).setOnClickListener(v -> abrir(AssistenteActivity.class));
         findViewById(R.id.botaoAbrirRelogio).setOnClickListener(v -> {
@@ -212,6 +214,52 @@ public class DesenvolvedorActivity extends TelaBase {
                 msg = e.paraUsuario();
             }
             mostrarDeFundo(msg);
+        });
+    }
+
+    /**
+     * Janelas de 10 min que o servidor avaliou nas últimas 6 h: FC média, passos, escore z,
+     * estado e, quando foi o caso, o motivo do descarte (ex.: MOVIMENTO). Mais recente primeiro.
+     */
+    private void verJanelas() {
+        mostrar("Lendo as janelas avaliadas no servidor...");
+        executor.execute(() -> {
+            StringBuilder sb = new StringBuilder();
+            try {
+                Instant fim = Instant.now();
+                JSONObject h = ClienteServidor.de(config).historico(fim.minus(Duration.ofHours(6)), fim);
+                JSONArray av = h.optJSONArray("avaliacoes");
+                int n = av == null ? 0 : av.length();
+                int descartadas = 0;
+                sb.append("JANELAS DAS ÚLTIMAS 6 H (").append(n).append(", mais recente primeiro)\n");
+                sb.append("hora   FC média  passos   z      estado\n");
+                for (int i = n - 1; i >= 0; i--) {
+                    JSONObject a = av.optJSONObject(i);
+                    Instant ini = ModoOffline.instante(a, "janela_inicio");
+                    sb.append(ini == null ? "--:--" : hora(ini)).append("  ")
+                            .append(String.format(java.util.Locale.ROOT, "%5.1f", a.optDouble("fc_media")))
+                            .append(" bpm  ")
+                            .append(String.format(java.util.Locale.ROOT, "%4d", a.optInt("passos")))
+                            .append("   ");
+                    if (a.optBoolean("descartada")) {
+                        descartadas++;
+                        sb.append("DESCARTADA: ").append(a.isNull("motivo_descarte") ? "?"
+                                : a.optString("motivo_descarte"));
+                    } else {
+                        sb.append(a.isNull("z") ? "  -  "
+                                        : String.format(java.util.Locale.ROOT, "%5.2f", a.optDouble("z")))
+                                .append("  ").append(a.optString("estado"))
+                                .append(a.optBoolean("mudou") ? "  ← mudou" : "");
+                    }
+                    sb.append("\n");
+                }
+                sb.append("\nDescartadas: ").append(descartadas)
+                        .append(". z = (FC média − sua média) ÷ variação; LEVE a partir de z ≥ limiar das regras.");
+            } catch (ErroServidor e) {
+                sb.append("Não foi possível ler: ").append(e.paraUsuario());
+            }
+            String texto = sb.toString();
+            runOnUiThread(() -> mostrar(texto));
         });
     }
 

@@ -40,6 +40,9 @@ public class CriarContaActivity extends TelaBase {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // segurança: os códigos de recuperação não aparecem em prints, gravações de tela
+        // nem na miniatura da tela de apps recentes
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         definirLayout(R.layout.activity_criar_conta);
         findViewById(R.id.botaoVoltar).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         regras = new RegrasSenha(this, findViewById(R.id.campoSenha), findViewById(R.id.campoRepetir),

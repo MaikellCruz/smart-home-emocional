@@ -233,6 +233,14 @@
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoJanelas"
+                    style="@style/Botao.Secundario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Ver janelas avaliadas (servidor)" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/botaoAbrirRelogio"
                     style="@style/Botao.Secundario"
                     android:layout_width="match_parent"

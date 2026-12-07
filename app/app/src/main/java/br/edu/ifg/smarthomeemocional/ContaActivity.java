@@ -210,7 +210,11 @@ public class ContaActivity extends TelaBase {
         t.setTextIsSelectable(true);
         int p = (int) (24 * getResources().getDisplayMetrics().density);
         t.setPadding(p, p / 2, p, 0);
+        // segurança: sem prints enquanto os códigos estão na tela
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         new AlertDialog.Builder(this)
+                .setOnDismissListener(d -> getWindow().clearFlags(
+                        android.view.WindowManager.LayoutParams.FLAG_SECURE))
                 .setTitle("Seus novos códigos")
                 .setMessage("Guarde num lugar seguro. Eles não aparecem de novo.")
                 .setView(t)
