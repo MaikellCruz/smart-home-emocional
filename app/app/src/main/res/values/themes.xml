@@ -1,9 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tema do app. As cores vêm de colors.xml (claro) e values-night/colors.xml (escuro). -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.SmartHomeEmocional" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/primaria</item>
+        <item name="colorOnPrimary">@color/sobre_primaria</item>
+        <item name="colorPrimaryContainer">@color/primaria_suave</item>
+        <item name="colorOnPrimaryContainer">@color/primaria_texto</item>
+        <item name="colorSecondaryContainer">@color/primaria_suave</item>
+        <item name="colorOnSecondaryContainer">@color/primaria_texto</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorOnSurface">@color/texto</item>
+        <item name="colorOnSurfaceVariant">@color/suave</item>
+        <item name="colorOutline">@color/borda</item>
+        <item name="colorError">@color/perigo</item>
+        <item name="android:colorBackground">@color/fundo</item>
+        <item name="android:windowBackground">@color/fundo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/suave</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.SmartHomeEmocional" parent="Base.Theme.SmartHomeEmocional" />
+
+    <!-- Tela de abertura: mesmo fundo, sem barra -->
+    <style name="Theme.SmartHomeEmocional.Abertura" parent="Theme.SmartHomeEmocional" />
+
+    <!-- ===== Textos ===== -->
+    <style name="Texto" parent="">
+        <item name="android:textColor">@color/texto</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+    </style>
+    <style name="Texto.Titulo">
+        <item name="android:fontFamily">@font/manrope_extrabold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+    </style>
+    <style name="Texto.TituloBarra">
+        <item name="android:fontFamily">@font/manrope_bold</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="Texto.Secao">
+        <item name="android:fontFamily">@font/manrope_bold</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="Texto.Rotulo">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/suave</item>
+    </style>
+    <style name="Texto.Corpo">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/texto2</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+    <style name="Texto.Item">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Texto.Legenda">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/suave</item>
+    </style>
+    <style name="Texto.Mono">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/texto2</item>
+    </style>
+
+    <!-- ===== Botões ===== -->
+    <style name="Botao" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="backgroundTint">@color/primaria</item>
+        <item name="android:textColor">@color/sobre_primaria</item>
+        <item name="iconTint">@color/sobre_primaria</item>
+    </style>
+    <style name="Botao.Secundario" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="backgroundTint">@color/superficie</item>
+        <item name="android:textColor">@color/texto</item>
+        <item name="strokeColor">@color/borda</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="iconTint">@color/texto</item>
+    </style>
+    <style name="Botao.Perigo" parent="Botao.Secundario">
+        <item name="android:textColor">@color/perigo</item>
+    </style>
+
+    <!-- Item de controle segmentado (RadioButton sem bolinha) -->
+    <style name="Segmento">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_segmento_item</item>
+        <item name="android:textColor">@color/texto_segmento</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+    </style>
+    <!-- Chip de opção (ex.: temporizador) -->
+    <style name="Pilula">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_pilula</item>
+        <item name="android:textColor">@color/texto_pilula</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Campo de texto -->
+    <style name="Campo">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_campo</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/texto</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColorHint">@color/suave</item>
+    </style>
 </resources>

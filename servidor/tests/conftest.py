@@ -18,6 +18,9 @@ os.environ["HA_ENTIDADE_LUZ"] = "light.teste"
 os.environ["HA_ENTIDADE_AR"] = "climate.teste"
 os.environ["HA_ENTIDADE_VOZ"] = ""  # sem Echo Dot, como hoje no projeto
 os.environ["MODO_DEMONSTRACAO"] = "false"  # os testes ligam o modo demo só quando precisam
+os.environ["ATRASO_MAX_ACAO_MIN"] = "0"  # as amostras dos testes são de 8 h atrás
+os.environ["ANUNCIAR_NA_REDE"] = "false"  # sem mDNS nem vigia de rede nos testes
+os.environ["GOOGLE_CLIENT_ID"] = "cliente-teste.apps.googleusercontent.com"  # Google simulado nos testes
 
 from fastapi.testclient import TestClient  # noqa: E402
 

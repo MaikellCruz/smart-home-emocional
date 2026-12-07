@@ -1,16 +1,13 @@
 package br.edu.ifg.smarthomeemocional;
 
 import android.os.Bundle;
-import android.widget.ScrollView;
 import android.widget.TextView;
-
-import androidx.appcompat.app.AppCompatActivity;
 
 /**
  * Política de privacidade mostrada quando o usuário toca no link da tela de permissões
  * do Health Connect. O Android 14+ exige esta tela para conceder permissões de saúde.
  */
-public class PoliticaPrivacidadeActivity extends AppCompatActivity {
+public class PoliticaPrivacidadeActivity extends TelaBase {
 
     private static final String TEXTO =
             "Política de privacidade — Smart Home Emocional (protótipo de TCC, IFG Jataí)\n\n"
@@ -30,14 +27,8 @@ public class PoliticaPrivacidadeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        TextView texto = new TextView(this);
-        texto.setText(TEXTO);
-        texto.setTextSize(16);
-        int m = (int) (24 * getResources().getDisplayMetrics().density);
-        texto.setPadding(m, m * 2, m, m);
-        ScrollView rolagem = new ScrollView(this);
-        rolagem.addView(texto);
-        setContentView(rolagem);
-        setTitle("Política de privacidade");
+        definirLayout(R.layout.activity_politica);
+        configurarBarra("Política de privacidade");
+        ((TextView) findViewById(R.id.textoPolitica)).setText(TEXTO);
     }
 }

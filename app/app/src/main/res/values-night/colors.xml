@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta da marca Smart Home Emocional -->
+<resources>
+    <color name="fundo">#0F1517</color>
+    <color name="superficie">#172022</color>
+    <color name="borda">#26332F</color>
+    <color name="borda_forte">#3A4A46</color>
+    <color name="chip">#1E2A2C</color>
+    <color name="chip_forte">#1E2A2C</color>
+    <color name="trilha">#33423F</color>
+    <color name="texto">#E9EFEC</color>
+    <color name="texto2">#C3CFCC</color>
+    <color name="suave">#93A5A1</color>
+    <color name="primaria">#5CC2B2</color>
+    <color name="sobre_primaria">#0B2622</color>
+    <color name="primaria_texto">#7DD3C5</color>
+    <color name="primaria_suave">#1D3B37</color>
+    <color name="normal">#5CC2B2</color>
+    <color name="normal_fundo">#14302C</color>
+    <color name="normal_anel">#21433E</color>
+    <color name="leve">#E9B45C</color>
+    <color name="leve_texto">#F0C47A</color>
+    <color name="leve_fundo">#33291A</color>
+    <color name="leve_anel">#4A3B22</color>
+    <color name="elevado">#F08A7E</color>
+    <color name="elevado_texto">#F4A49A</color>
+    <color name="elevado_fundo">#3A1F1C</color>
+    <color name="elevado_anel">#55302B</color>
+    <color name="perigo">#F4A49A</color>
+    <color name="ok">#5CC2B2</color>
+    <color name="halo1">#142A27</color>
+    <color name="halo2">#1B3833</color>
+    <color name="faixa_atencao">#2A2320</color>
+</resources>

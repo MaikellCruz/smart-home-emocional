@@ -3,6 +3,7 @@
 Usa a API REST oficial:
 - GET  /api/states/<entity_id>              → estado e atributos de um aparelho
 - POST /api/services/<dominio>/<servico>    → executa uma ação (ex.: light/turn_on)
+- GET  /api/ e GET /api/states              → teste de conexão e lista de aparelhos (assistente)
 Autenticação: cabeçalho "Authorization: Bearer <token de longa duração>".
 """
 
@@ -37,6 +38,14 @@ class ClienteHomeAssistant:
         if r.status_code >= 400:
             raise ErroHomeAssistant(f"erro {r.status_code} do Home Assistant: {r.text[:120]}")
         return r
+
+    def verificar(self) -> None:
+        """GET /api/: confirma endereço e chave (o Home Assistant responde "API running.")."""
+        self._requisitar("GET", "/api/")
+
+    def listar_estados(self) -> list[dict[str, Any]]:
+        """GET /api/states: todas as entidades que o Home Assistant conhece."""
+        return self._requisitar("GET", "/api/states").json()
 
     def obter_estado(self, entity_id: str) -> dict[str, Any]:
         dados = self._requisitar("GET", f"/api/states/{entity_id}").json()

@@ -37,7 +37,7 @@ def test_notificacao_ao_entrar_em_leve(calibrado, cab):
     assert n["deve_notificar"] is True
     assert n["titulo"] == "Frequência cardíaca acima do habitual"
     assert "Ajustamos a luz." in n["mensagem"]
-    assert [b["id"] for b in n["botoes"]] == ["TOCAR_AUDIO", "ESTOU_BEM"]
+    assert [b["id"] for b in n["botoes"]] == ["TOCAR_AUDIO", "RESPIRAR", "ESTOU_BEM"]
 
 
 def test_sem_notificacao_em_normal(calibrado, cab):
@@ -124,7 +124,7 @@ def test_temperatura_fora_da_faixa(cliente, cab):
 
 def test_sem_audio_no_celular_some_o_botao(calibrado, cab):
     calibrado.put("/v1/preferencias", json={**PREFS, "tipo_som": "NENHUM"}, headers=cab)
-    assert [b["id"] for b in leve(calibrado, cab)["notificacao"]["botoes"]] == ["ESTOU_BEM"]
+    assert [b["id"] for b in leve(calibrado, cab)["notificacao"]["botoes"]] == ["RESPIRAR", "ESTOU_BEM"]
 
 
 # ---------- regras ----------
@@ -157,6 +157,7 @@ def test_estado_para_o_painel(calibrado, cab):
     e = calibrado.get("/v1/estado", headers=cab).json()
     assert e["estado"] == "LEVE" and e["calibrado"] is True and e["consentimento"] is True
     assert e["episodio_em_andamento"] is True and e["ultima_amostra"]["fc_bpm"] == 76
+    assert "LUZ" in e["ajustes_ativos"] and e["padrao_bpm"] is not None
 
 
 def test_historico(calibrado, cab):
@@ -198,6 +199,7 @@ def test_excluir_dados(calibrado, cab, ambiente):
     assert contar(Amostra) == contar(Avaliacao) == contar(Episodio) == 0
     e = calibrado.get("/v1/estado", headers=cab).json()
     assert e["estado"] == "NORMAL" and e["calibrado"] is False
+    assert e["ajustes_ativos"] == [] and e["padrao_bpm"] is None
     # o ambiente foi restaurado antes de apagar
     assert ambiente.ha.obter_estado("light.teste")["attributes"]["color_temp_kelvin"] == 3809
 

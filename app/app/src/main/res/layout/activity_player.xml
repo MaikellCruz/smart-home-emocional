@@ -1,137 +1,250 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Player de áudio relaxante (RF10). -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Áudio relaxante: play/pausa grande, fonte do som, volume e temporizador -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <include layout="@layout/barra_topo" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Áudio relaxante"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/textoSituacao"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#33888888"
-            android:padding="12dp"
-            android:text="Parado"
-            android:textSize="18sp" />
-
-        <Button
-            android:id="@+id/botaoRuido"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Tocar ruído marrom" />
-
-        <Button
-            android:id="@+id/botaoMusica"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Tocar música escolhida" />
-
-        <Button
-            android:id="@+id/botaoEscolher"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Escolher música no celular" />
-
-        <TextView
-            android:id="@+id/textoMusica"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="12sp" />
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
-            <Button
-                android:id="@+id/botaoPausar"
-                android:layout_width="0dp"
+            <!-- halos + botão -->
+            <FrameLayout
+                android:layout_width="220dp"
+                android:layout_height="220dp"
+                android:layout_marginTop="8dp">
+
+                <View
+                    android:id="@+id/halo1"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_halo1" />
+
+                <View
+                    android:id="@+id/halo2"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_halo2" />
+
+                <ImageButton
+                    android:id="@+id/botaoTocar"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circulo_primaria"
+                    android:contentDescription="Tocar ou pausar"
+                    android:padding="30dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_play"
+                    app:tint="@color/sobre_primaria" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/textoSituacao"
+                style="@style/Texto.Secao"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="Pausar" />
+                android:layout_marginTop="16dp"
+                android:text="Pronto para tocar"
+                android:textSize="18sp" />
 
-            <Button
-                android:id="@+id/botaoContinuar"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/textoTempo"
+                style="@style/Texto.Legenda"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="Continuar" />
+                android:layout_marginTop="4dp" />
 
-            <Button
+            <!-- fonte -->
+            <RadioGroup
+                android:id="@+id/grupoFonte"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_segmento"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <RadioButton
+                    android:id="@+id/fonteRuido"
+                    style="@style/Segmento"
+                    android:checked="true"
+                    android:text="Ruído marrom" />
+
+                <RadioButton
+                    android:id="@+id/fonteMusica"
+                    style="@style/Segmento"
+                    android:text="Minha música" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:id="@+id/linhaMusica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_cartao_20"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_icone_suave"
+                    android:contentDescription="@null"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_musica"
+                    app:tint="@color/primaria_texto" />
+
+                <TextView
+                    android:id="@+id/textoMusica"
+                    style="@style/Texto.Item"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="middle"
+                    android:maxLines="1"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoEscolher"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Trocar"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primaria_texto" />
+            </LinearLayout>
+
+            <!-- volume -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_cartao_20"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_volume_baixo"
+                    app:tint="@color/suave" />
+
+                <SeekBar
+                    android:id="@+id/barraVolume"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="40"
+                    android:progressBackgroundTint="@color/trilha"
+                    android:progressTint="@color/primaria"
+                    android:thumbTint="@color/primaria" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_volume_alto"
+                    app:tint="@color/suave" />
+            </LinearLayout>
+
+            <!-- temporizador -->
+            <TextView
+                style="@style/Texto.Rotulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Desligar depois de" />
+
+            <RadioGroup
+                android:id="@+id/grupoTempo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/tempoNunca"
+                    style="@style/Pilula"
+                    android:layout_marginEnd="4dp"
+                    android:checked="true"
+                    android:text="Não" />
+
+                <RadioButton
+                    android:id="@+id/tempo15"
+                    style="@style/Pilula"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:text="15 min" />
+
+                <RadioButton
+                    android:id="@+id/tempo30"
+                    style="@style/Pilula"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:text="30 min" />
+
+                <RadioButton
+                    android:id="@+id/tempo60"
+                    style="@style/Pilula"
+                    android:layout_marginStart="4dp"
+                    android:text="60 min" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/Texto.Legenda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="O som começa em silêncio e aumenta aos poucos." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botaoRespirar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Prefere respirar com calma? Respiração guiada"
+                android:textAllCaps="false"
+                android:textColor="@color/primaria_texto"
+                app:icon="@drawable/ic_respirar"
+                app:iconTint="@color/primaria_texto" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/botaoParar"
-                android:layout_width="0dp"
+                style="@style/Botao.Secundario"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_marginTop="12dp"
                 android:text="Parar" />
         </LinearLayout>
+    </ScrollView>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Volume" />
-
-        <SeekBar
-            android:id="@+id/barraVolume"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100"
-            android:progress="40" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Desligar automaticamente" />
-
-        <RadioGroup
-            android:id="@+id/grupoTempo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/tempoNunca"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="Não" />
-
-            <RadioButton
-                android:id="@+id/tempo15"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="15 min" />
-
-            <RadioButton
-                android:id="@+id/tempo30"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="30 min" />
-
-            <RadioButton
-                android:id="@+id/tempo60"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="60 min" />
-        </RadioGroup>
-    </LinearLayout>
-</ScrollView>
+    <include layout="@layout/navegacao_inferior" />
+</LinearLayout>

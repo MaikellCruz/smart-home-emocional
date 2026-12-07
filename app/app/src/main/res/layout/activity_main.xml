@@ -1,196 +1,625 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Painel inicial (Figura de telas do Cap. V, seção 5.6). -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Início: estado em linguagem humana, autorrelato, ambiente e áudio -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Smart Home Emocional"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <!-- Cartão do estado -->
         <LinearLayout
-            android:id="@+id/cartaoEstado"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#33888888"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="20dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
+            <!-- Cabeçalho -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/logo_marca" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textoSaudacao"
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Olá" />
+
+                    <TextView
+                        style="@style/Texto.Secao"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sua casa"
+                        android:textSize="17sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/botaoAjustes"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_circulo_borda"
+                    android:contentDescription="Ajustes"
+                    android:src="@drawable/ic_engrenagem"
+                    app:tint="@color/texto" />
+            </LinearLayout>
+
+            <!-- Etapa 10: sem servidor, o celular avalia sozinho (toque: itens aguardando envio) -->
+            <LinearLayout
+                android:id="@+id/cartaoOffline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_aviso"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="12dp"
+                android:visibility="gone">
+
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null" android:src="@drawable/ic_sem_rede" app:tint="@color/leve_texto" />
+
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/textoOfflineTitulo" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sem conexão com a casa" android:textColor="@color/leve_texto" android:textSize="14sp" />
+                    <TextView android:id="@+id/textoOfflineSub" style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/leve_texto" />
+                </LinearLayout>
+
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="@null" android:src="@drawable/ic_seta_direita" app:tint="@color/leve_texto" />
+            </LinearLayout>
+
+            <!-- Aviso de coleta parada (medições não chegam há mais de 1 h) -->
+            <LinearLayout
+                android:id="@+id/cartaoColeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_aviso"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/textoColetaTitulo"
+                    style="@style/Texto.Item"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/leve_texto" />
+
+                <TextView
+                    style="@style/Texto.Corpo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Toque em &quot;Abrir app do relógio&quot; para o Haylou Fun sincronizar e depois volte para cá. Confira também se o relógio está no pulso e com bateria."
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/botaoAbrirRelogio"
+                        style="@style/Botao"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:minHeight="44dp"
+                        android:text="Abrir app do relógio"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/botaoSincronizarColeta"
+                        style="@style/Botao.Secundario"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:minHeight="44dp"
+                        android:text="Sincronizar"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Cartão de estado -->
+            <LinearLayout
+                android:id="@+id/cartaoEstado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_estado"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="96dp"
+                        android:layout_height="96dp">
+
+                        <br.edu.ifg.smarthomeemocional.AnelEstadoView
+                            android:id="@+id/anel"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/textoFc"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_extrabold"
+                                android:text="—"
+                                android:textColor="@color/texto"
+                                android:textSize="28sp" />
+
+                            <TextView
+                                style="@style/Texto.Legenda"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="bpm"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textoRotulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/textoTitulo"
+                            style="@style/Texto.Titulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Carregando…" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/textoExplicacao"
+                    style="@style/Texto.Corpo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" />
+
+                <LinearLayout
+                    android:id="@+id/linhaChips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipMedido"
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_chip"
+                        android:paddingStart="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="6dp"
+                        android:textColor="@color/texto2"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/chipPadrao"
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingStart="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="6dp"
+                        android:textColor="@color/texto2"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoDesfazer"
+                    style="@style/Botao.Secundario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Desfazer ajustes da casa"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_desfazer"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoCalibrar"
+                    style="@style/Botao.Secundario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Calibrar meu padrão"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- "A casa ajudou?" depois que um episódio termina -->
+            <LinearLayout
+                android:id="@+id/cartaoFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_cartao"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Texto.Secao"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="A casa ajudou você a se acalmar?" />
+
+                        <TextView
+                            android:id="@+id/textoFeedback"
+                            style="@style/Texto.Legenda"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/botaoFeedbackFechar"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Agora não"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_fechar"
+                        app:tint="@color/suave" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/botaoAjudou"
+                        style="@style/Botao"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:text="Ajudou" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/botaoNaoAjudou"
+                        style="@style/Botao.Secundario"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:text="Não ajudou" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Como você está? -->
             <TextView
-                android:id="@+id/textoEstado"
+                style="@style/Texto.Secao"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="—"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/textoExplicacao"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Carregando..." />
-
-            <TextView
-                android:id="@+id/textoUltimaFc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:id="@+id/textoAvisos"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textStyle="italic" />
-        </LinearLayout>
-
-        <!-- Autorrelato (RF08) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/botaoBem"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="Estou bem" />
-
-            <Button
-                android:id="@+id/botaoEstressado"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:text="Estou estressado" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/botaoDesfazer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Desfazer ajustes do ambiente"
-            android:visibility="gone" />
-
-        <Switch
-            android:id="@+id/chavePausar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Pausar automações da casa" />
-
-        <Button
-            android:id="@+id/botaoSincronizar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Sincronizar agora" />
-
-        <TextView
-            android:id="@+id/textoSincronizacao"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textSize="12sp" />
-
-        <!-- Navegação -->
-        <Button
-            android:id="@+id/botaoPlayer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Áudio relaxante" />
-
-        <Button
-            android:id="@+id/botaoHistorico"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Histórico" />
-
-        <Button
-            android:id="@+id/botaoCalibracao"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Calibração" />
-
-        <Button
-            android:id="@+id/botaoPreferencias"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Preferências" />
-
-        <Button
-            android:id="@+id/botaoConfiguracoes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Configurações e diagnóstico" />
-
-        <!-- Modo demonstração: só aparece com MODO_DEMONSTRACAO=true no servidor -->
-        <LinearLayout
-            android:id="@+id/painelDemo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#33FFB300"
-            android:orientation="vertical"
-            android:padding="12dp"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="MODO DEMONSTRAÇÃO — estado forçado, sem dados reais"
-                android:textStyle="bold" />
+                android:layout_marginTop="20dp"
+                android:text="Como você está agora?" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/botaoDemoNormal"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoBem"
+                    android:maxLines="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:textSize="14sp"
+                    style="@style/Botao"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
                     android:layout_weight="1"
-                    android:text="Normal" />
+                    android:text="Estou bem" />
 
-                <Button
-                    android:id="@+id/botaoDemoLeve"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoEstressado"
+                    android:maxLines="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:textSize="14sp"
+                    style="@style/Botao.Secundario"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
                     android:layout_weight="1"
-                    android:text="Leve" />
-
-                <Button
-                    android:id="@+id/botaoDemoElevado"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Elevado" />
+                    android:text="Estou estressado" />
             </LinearLayout>
-        </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Uso não clínico: o sistema compara sua frequência cardíaca com o seu próprio padrão e não faz diagnóstico."
-            android:textSize="12sp" />
-    </LinearLayout>
-</ScrollView>
+            <!-- Ambiente (toque abre "Ajustes da casa") -->
+            <LinearLayout
+                android:id="@+id/cartaoAmbiente"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_cartao"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Texto.Secao"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Ambiente" />
+
+                    <TextView
+                        android:id="@+id/textoAutomacoes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textColor="@color/primaria_texto"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_bloco"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_luz" />
+
+                        <TextView
+                            style="@style/Texto.Item"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Luminária"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/textoLuz"
+                            style="@style/Texto.Legenda"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_bloco"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ar" />
+
+                        <TextView
+                            style="@style/Texto.Item"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Ar-condicionado"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/textoAr"
+                            style="@style/Texto.Legenda"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Áudio -->
+            <LinearLayout
+                android:id="@+id/cartaoAudio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_cartao"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_circulo_primaria"
+                    android:contentDescription="@null"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_play"
+                    app:tint="@color/sobre_primaria" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Texto.Item"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Áudio relaxante" />
+
+                    <TextView
+                        android:id="@+id/textoAudio"
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Começa baixinho e aumenta aos poucos" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Respiração guiada -->
+            <LinearLayout
+                android:id="@+id/cartaoRespirar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_cartao"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icone_suave"
+                    android:contentDescription="@null"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_respirar"
+                    app:tint="@color/primaria_texto" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Texto.Item"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Respirar com calma" />
+
+                    <TextView
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Respiração guiada de 1 a 5 minutos" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Texto.Legenda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="Uso não clínico: o sistema compara sua frequência cardíaca com o seu próprio padrão e não faz diagnóstico."
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/navegacao_inferior" />
+</LinearLayout>

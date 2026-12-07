@@ -2,9 +2,11 @@
 
 Etapa 1: USUARIO, AMOSTRA, ESTADO_ATUAL. Etapa 2: LINHA_BASE, AVALIACAO, REGRAS_CONFIG.
 Etapa 3: PREFERENCIAS, DISPOSITIVO, EPISODIO, ACAO_EXECUTADA, SNAPSHOT. Etapa 4: AUTORRELATO.
+Etapa 7: FEEDBACK_EPISODIO ("Ajudou?") e HORARIO_SILENCIO. Etapa 8: CONFIG_CASA (assistente). Etapa 9: CONTA, SESSAO_APP, CODIGO_RECUPERACAO (login). São tabelas novas (e não colunas
+novas) porque o create_all só cria tabelas que ainda não existem.
 """
 
-from datetime import datetime
+from datetime import datetime, time
 
 from sqlalchemy import (
     BigInteger,
@@ -16,6 +18,7 @@ from sqlalchemy import (
     JSON,
     SmallInteger,
     String,
+    Time,
     UniqueConstraint,
     func,
 )
@@ -206,3 +209,119 @@ class Autorrelato(Base):
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
     tipo: Mapped[str] = mapped_column(String(12))
     momento: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class FeedbackEpisodio(Base):
+    """Resposta do usuário a "A casa ajudou?" depois que um episódio termina (eficácia percebida)."""
+
+    __tablename__ = "feedback_episodio"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    episodio_id: Mapped[int] = mapped_column(ForeignKey("episodio.id"), unique=True)
+    ajudou: Mapped[bool] = mapped_column(Boolean)
+    respondido_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class HorarioSilencio(Base):
+    """Horário de silêncio: sem luz nem fala da Alexa; só a notificação no celular.
+
+    Horários no fuso do computador do servidor. Se inicio > fim, atravessa a meia-noite.
+    """
+
+    __tablename__ = "horario_silencio"
+
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), primary_key=True)
+    ativo: Mapped[bool] = mapped_column(Boolean, default=False)
+    inicio: Mapped[time] = mapped_column(Time, default=time(23, 0))
+    fim: Mapped[time] = mapped_column(Time, default=time(7, 0))
+
+
+class ConfigCasa(Base):
+    """Configuração da casa feita pelo assistente do app (etapa 8).
+
+    Quando existe, vale mais que o .env: endereço e chave do Home Assistant e a escolha
+    dos aparelhos. LIMITAÇÃO: a chave fica no banco local sem criptografia própria
+    (o banco só aceita conexões do próprio computador).
+    """
+
+    __tablename__ = "config_casa"
+
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), primary_key=True)
+    ha_url: Mapped[str | None] = mapped_column(String(255))
+    ha_token: Mapped[str | None] = mapped_column(String(600))
+    aparelhos_pelo_app: Mapped[bool] = mapped_column(Boolean, default=False)
+    atualizado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Conta(Base):
+    """Login do usuário (etapa 9). A senha nunca é guardada: só o hash scrypt com sal."""
+
+    __tablename__ = "conta"
+
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), primary_key=True)
+    nome: Mapped[str] = mapped_column(String(80))
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(200))
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    senha_trocada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Recuperação com o Google: só o identificador fixo da conta Google e o e-mail
+    google_sub: Mapped[str | None] = mapped_column(String(64), unique=True)
+    google_email: Mapped[str | None] = mapped_column(String(254))
+    # Limite de tentativas: 5 erradas → bloqueio de 15 min
+    falhas: Mapped[int] = mapped_column(SmallInteger, default=0)
+    bloqueado_ate: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SessaoApp(Base):
+    """Uma sessão por aparelho. Guardamos só o SHA-256 do token (o token fica no celular)."""
+
+    __tablename__ = "sessao_app"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    aparelho: Mapped[str] = mapped_column(String(80))
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ultimo_uso: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    encerrada: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class CodigoRecuperacao(Base):
+    """Código de recuperação de uso único (guardado como hash scrypt)."""
+
+    __tablename__ = "codigo_recuperacao"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"))
+    codigo_hash: Mapped[str] = mapped_column(String(200))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    usado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ---------- etapa 10: identidade na rede e itens que o celular guardou sem servidor ----------
+
+class ConfigServidor(Base):
+    """Valores soltos do servidor (chave → valor): identidade fixa, uuid do Home Assistant."""
+
+    __tablename__ = "config_servidor"
+
+    chave: Mapped[str] = mapped_column(String(40), primary_key=True)
+    valor: Mapped[str] = mapped_column(String(400))
+
+
+class ItemCelular(Base):
+    """Algo que aconteceu no celular sem servidor: episódio detectado lá, relato, botão tocado.
+
+    `id_local` é gerado no celular: reenviar o mesmo item não duplica.
+    """
+
+    __tablename__ = "item_celular"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuario.id"), index=True)
+    id_local: Mapped[str] = mapped_column(String(64), unique=True)
+    tipo: Mapped[str] = mapped_column(String(16))
+    momento: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    dados: Mapped[str] = mapped_column(String(2000), default="{}")
+    recebido_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))

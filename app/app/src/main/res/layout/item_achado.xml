@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Servidor ou Home Assistant achado na rede (etapa 10). Toque para usar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_cartao_20"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/iconeAchado"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_icone_suave"
+        android:contentDescription="@null"
+        android:padding="10dp"
+        android:src="@drawable/ic_computador"
+        app:tint="@color/primaria_texto" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/tituloAchado" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" />
+        <TextView android:id="@+id/subAchado" style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/acaoAchado" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Usar" android:textColor="@color/primaria_texto" android:textSize="14sp" />
+</LinearLayout>

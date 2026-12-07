@@ -1,6 +1,7 @@
 package br.edu.ifg.smarthomeemocional;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -20,7 +21,8 @@ import java.time.ZonedDateTime;
  */
 public class CalibracaoActivity extends TelaBase {
 
-    private TextView textoAtual;
+    private TextView textoPadrao;
+    private TextView textoDetalhe;
     private TextView textoResultado;
     private TextView textoHoras;
     private SeekBar barraHoras;
@@ -30,7 +32,9 @@ public class CalibracaoActivity extends TelaBase {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         definirLayout(R.layout.activity_calibracao);
-        textoAtual = findViewById(R.id.textoAtual);
+        configurarBarra("Calibração");
+        textoPadrao = findViewById(R.id.textoPadrao);
+        textoDetalhe = findViewById(R.id.textoDetalhe);
         textoResultado = findViewById(R.id.textoResultado);
         textoHoras = findViewById(R.id.textoHoras);
         barraHoras = findViewById(R.id.barraHoras);
@@ -51,6 +55,13 @@ public class CalibracaoActivity extends TelaBase {
             }
         });
         textoHoras.setText("Últimas " + horas() + " horas");
+        grupoPeriodo.setOnCheckedChangeListener((g, id) -> {
+            boolean noite = id == R.id.opcaoNoite;
+            findViewById(R.id.linhaHoras).setVisibility(noite ? View.GONE : View.VISIBLE);
+            ((TextView) findViewById(R.id.textoPeriodo)).setText(noite
+                    ? "Das 0h às 6h da última noite."
+                    : "Fique em repouso (sentado ou deitado) durante o período escolhido.");
+        });
         findViewById(R.id.botaoCalibrar).setOnClickListener(v -> calibrar());
     }
 
@@ -68,17 +79,28 @@ public class CalibracaoActivity extends TelaBase {
     private void carregar() {
         rodar(() -> cliente().linhaDeBase(), r -> {
             if (!r.optBoolean("calibrado")) {
-                textoAtual.setText("Ainda não calibrado. O estado só é avaliado depois da "
-                        + "primeira calibração.");
+                textoPadrao.setText("—");
+                textoDetalhe.setText("Ainda não calibrado. Os avisos e os ajustes da casa só "
+                        + "começam depois da primeira calibração.");
                 return;
             }
-            textoAtual.setText(String.format(java.util.Locale.ROOT,
-                    "Padrão atual: %.1f ± %.1f bpm\n%d janelas de repouso\nOrigem: %s\nDesde: %s",
-                    r.optDouble("mu"), r.optDouble("sigma"), r.optInt("n_janelas"),
-                    "CALIBRACAO".equals(r.optString("origem")) ? "calibração"
-                            : "atualização automática",
-                    MainActivity.hora(r.optString("vigente_desde"))));
+            textoPadrao.setText(Math.round(r.optDouble("mu")) + " bpm");
+            textoDetalhe.setText(String.format(java.util.Locale.ROOT,
+                    "Variação típica de ±%.0f bpm · %s em %s",
+                    r.optDouble("sigma"),
+                    "CALIBRACAO".equals(r.optString("origem")) ? "calibrado"
+                            : "atualizado automaticamente",
+                    dia(r.optString("vigente_desde"))));
         });
+    }
+
+    private static String dia(String iso) {
+        try {
+            return java.time.OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault())
+                    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm"));
+        } catch (Exception e) {
+            return "?";
+        }
     }
 
     private void calibrar() {
@@ -97,7 +119,7 @@ public class CalibracaoActivity extends TelaBase {
             fim = Instant.now();
             inicio = fim.minus(Duration.ofHours(horas()));
         }
-        textoResultado.setText("Sincronizando e calibrando...");
+        textoResultado.setText("Buscando seus dados e calculando…");
         rodar(() -> {
             new Sincronizador(this).executar(); // garante que o servidor tem os dados recentes
             return cliente().calibrar(inicio, fim);
@@ -106,8 +128,8 @@ public class CalibracaoActivity extends TelaBase {
 
     private void mostrarResultado(JSONObject r) {
         textoResultado.setText(String.format(java.util.Locale.ROOT,
-                "Calibrado: %.1f ± %.1f bpm com %d janelas.", r.optDouble("mu"),
-                r.optDouble("sigma"), r.optInt("n_janelas")));
+                "Pronto! Seu padrão é %d bpm (%d períodos de 10 minutos em repouso).",
+                Math.round(r.optDouble("mu")), r.optInt("n_janelas")));
         carregar();
     }
 

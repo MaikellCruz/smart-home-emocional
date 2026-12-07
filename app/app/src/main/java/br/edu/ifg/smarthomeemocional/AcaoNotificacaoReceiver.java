@@ -27,7 +27,12 @@ public class AcaoNotificacaoReceiver extends BroadcastReceiver {
                 Notificador.confirmar(app, "Registrado. Avisos e ajustes pausados por 30 min. "
                         + "Estado: " + r.optString("estado"));
             } catch (ErroServidor e) {
-                Notificador.confirmar(app, "Não foi possível registrar: " + e.paraUsuario());
+                if (e.semConexao()) { // etapa 10: guarda no celular e envia depois
+                    ModoOffline.registrarRelato(app, "BEM");
+                    Notificador.confirmar(app, "Guardado no celular. Avisos pausados por 30 min.");
+                } else {
+                    Notificador.confirmar(app, "Não foi possível registrar: " + e.paraUsuario());
+                }
             } finally {
                 pendente.finish();
             }

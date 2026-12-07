@@ -20,7 +20,7 @@ def test_subida_para_leve_notifica_com_botoes():
     assert n.deve_notificar
     assert n.titulo == "Frequência cardíaca acima do habitual"
     assert n.mensagem.endswith("Ajustamos a luz.")
-    assert [b.id for b in n.botoes] == ["TOCAR_AUDIO", "ESTOU_BEM"]
+    assert [b.id for b in n.botoes] == ["TOCAR_AUDIO", "RESPIRAR", "ESTOU_BEM"]
 
 
 def test_texto_nao_afirma_estresse():
@@ -34,7 +34,7 @@ def test_varias_acoes_no_texto():
 
 
 def test_sem_audio_no_celular_nao_mostra_o_botao():
-    assert [b.id for b in notif(som="NENHUM").botoes] == ["ESTOU_BEM"]
+    assert [b.id for b in notif(som="NENHUM").botoes] == ["RESPIRAR", "ESTOU_BEM"]
 
 
 def test_mesmo_estado_dentro_do_intervalo_nao_repete():

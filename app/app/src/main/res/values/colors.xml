@@ -1,5 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta da marca Smart Home Emocional -->
 <resources>
+    <color name="fundo">#F6F4EF</color>
+    <color name="superficie">#FFFFFF</color>
+    <color name="borda">#E6E2D9</color>
+    <color name="borda_forte">#CFC9BD</color>
+    <color name="chip">#F1EEE7</color>
+    <color name="chip_forte">#ECE8E0</color>
+    <color name="trilha">#D8D3C8</color>
+    <color name="texto">#18211F</color>
+    <color name="texto2">#3B4744</color>
+    <color name="suave">#5F6B68</color>
+    <color name="primaria">#1F6F65</color>
+    <color name="sobre_primaria">#FFFFFF</color>
+    <color name="primaria_texto">#1F6F65</color>
+    <color name="primaria_suave">#DCEDE9</color>
+    <color name="normal">#1F6F65</color>
+    <color name="normal_fundo">#DCEDE9</color>
+    <color name="normal_anel">#C2DFD9</color>
+    <color name="leve">#C27E14</color>
+    <color name="leve_texto">#8A5A0E</color>
+    <color name="leve_fundo">#FBEED6</color>
+    <color name="leve_anel">#F1D9AE</color>
+    <color name="elevado">#B23A2E</color>
+    <color name="elevado_texto">#A3342A</color>
+    <color name="elevado_fundo">#FBE3DF</color>
+    <color name="elevado_anel">#F3C4BD</color>
+    <color name="perigo">#A3342A</color>
+    <color name="ok">#2E8B57</color>
+    <color name="halo1">#E6F1EE</color>
+    <color name="halo2">#CFE5E0</color>
+    <color name="faixa_atencao">#FBF1E6</color>
+    <!-- cores fixas da marca (iguais nos dois temas) -->
+    <color name="marca_salvia">#1F6F65</color>
+    <color name="marca_linho">#F6F4EF</color>
+    <color name="marca_ambar">#E9B45C</color>
+    <color name="ic_launcher_background">#1F6F65</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

@@ -6,11 +6,15 @@ Tabela 14 do TCC / seção 7.1 da especificação:
 - ELEVADO: as de LEVE + aviso por voz + rotina da Alexa (se escolhida)
   + ar-condicionado se a temperatura externa >= limite.
 Automações pausadas → lista vazia.
+Horário de silêncio → luz, voz e rotina da Alexa ficam IGNORADAS (motivo "horário de
+silêncio"); o ar-condicionado continua permitido (não acorda ninguém) e a notificação
+no celular continua.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import time
 from typing import Any
 
 from app.inferencia.regras import ELEVADO, LEVE
@@ -20,6 +24,17 @@ MENSAGEM_VOZ = (
     "Que tal fazer uma pausa? Respire fundo, devagar, algumas vezes. Está tudo bem."
 )
 LUZ_PARAMETROS = {"temperatura_cor_k": 2700, "brilho_pct": 40}
+SILENCIO = "horário de silêncio"
+SILENCIOSAS = {"LUZ", "VOZ", "ROTINA"}
+
+
+def em_silencio(agora_local: time, inicio: time, fim: time) -> bool:
+    """True se agora_local está em [inicio, fim). Se inicio > fim, a faixa passa da meia-noite."""
+    if inicio == fim:
+        return False
+    if inicio < fim:
+        return inicio <= agora_local < fim
+    return agora_local >= inicio or agora_local < fim
 
 
 @dataclass
@@ -49,6 +64,7 @@ class PoliticaDeAcoes:
         prefs: PreferenciasDados,
         temp_externa: float | None,
         tipos_disponiveis: set[str],
+        silencio: bool = False,
     ) -> list[AcaoPlanejada]:
         if prefs.pausado or estado not in (LEVE, ELEVADO):
             return []
@@ -58,6 +74,8 @@ class PoliticaDeAcoes:
         def adicionar(tipo: str, ativa: bool, parametros: dict[str, Any]) -> None:
             if not ativa:
                 acoes.append(AcaoPlanejada(tipo, False, motivo="desativada pelo usuário"))
+            elif silencio and tipo in SILENCIOSAS:
+                acoes.append(AcaoPlanejada(tipo, False, motivo=SILENCIO))
             elif tipo not in tipos_disponiveis:
                 acoes.append(AcaoPlanejada(tipo, False, motivo="dispositivo não configurado"))
             else:
@@ -67,9 +85,9 @@ class PoliticaDeAcoes:
         if estado == ELEVADO:
             adicionar("VOZ", prefs.voz_ativa, {"mensagem": MENSAGEM_VOZ})
             if prefs.tipo_som == "ROTINA_ALEXA":
-                acoes.append(
-                    AcaoPlanejada("ROTINA", False, motivo="rotina da Alexa ainda não implementada")
-                )
+                acoes.append(AcaoPlanejada(
+                    "ROTINA", False,
+                    motivo=SILENCIO if silencio else "rotina da Alexa ainda não implementada"))
             if not prefs.ar_ativo:
                 acoes.append(AcaoPlanejada("AR", False, motivo="desativada pelo usuário"))
             elif temp_externa is None:

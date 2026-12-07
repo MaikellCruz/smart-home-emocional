@@ -101,3 +101,35 @@ python -m scripts.testar_aparelhos ar --repeticoes 3 --espera 10
 - "Estou bem": estado NORMAL, ambiente restaurado e ações e avisos suspensos por 30 min.
 - "Estou estressado": no mínimo LEVE (aciona as ações de LEVE se estava NORMAL).
 - Após um autorrelato, o tempo mínimo entre mudanças conta a partir do relato.
+
+## Ligar sem PowerShell (Windows)
+
+Depois de instalar o servidor (passos acima), abra a pasta `windows` e dê dois cliques em
+**Instalar atalhos.bat** (só uma vez). Daí em diante use os atalhos **Ligar Smart Home** e
+**Desligar Smart Home** da área de trabalho. Detalhes em `windows/LEIA-ME.txt`.
+
+## Rede e modo offline (etapa 10)
+
+Depois de atualizar, rode de novo `pip install -r requirements.txt` (entrou a biblioteca `zeroconf`).
+
+- **O app acha o servidor sozinho.** O servidor se anuncia no Wi-Fi (mDNS, `_smarthomeemocional._tcp`)
+  com uma identidade fixa. No app, escolha o computador e digite o **código de 6 dígitos** da página
+  `http://localhost:8000/pareamento` (vale 5 min e uma vez; 5 erros param o pareamento por 1 min).
+  QR e digitação continuam como alternativas.
+- **Entrar com o Home Assistant.** O servidor procura o Home Assistant na rede e o app abre a página
+  de login do próprio Home Assistant. O servidor recebe um acesso temporário e cria uma chave de longa
+  duração (nome "Smart Home Emocional dd/mm/aaaa hh:mm", visível no perfil do Home Assistant, em
+  Segurança). Colar o token continua em "Avançado".
+- **Troca de rede.** O app procura de novo o servidor com a mesma identidade quando o IP antigo não
+  responde. O servidor guarda o uuid do Home Assistant e, a cada minuto, se o endereço salvo não
+  responder, procura o mesmo Home Assistant na rede e grava o endereço novo.
+  Luminária, ar e Alexa guardam o nome e a senha do Wi-Fi: a rede nova precisa repetir os da rede
+  de casa (e ser de 2,4 GHz para a luminária).
+- **Modo offline.** O app guarda as regras e a calibração (`GET /v1/offline/pacote`) e, sem servidor,
+  avalia no celular com as mesmas regras, avisa e guarda o que aconteceu. Ao reconectar, envia
+  (`POST /v1/offline/itens`, sem duplicar). Amostras atrasadas não fazem a casa agir
+  (`ATRASO_MAX_ACAO_MIN`).
+
+Rotas novas: `GET /v1/servidor`, `POST /v1/pareamento/codigo`, `GET /v1/casa/ha/procurar`,
+`POST /v1/casa/ha/entrar`, `GET /v1/casa/ha/retorno`, `POST /v1/casa/ha/reencontrar`,
+`GET /v1/casa/situacao`, `GET /v1/offline/pacote`, `POST /v1/offline/itens`.

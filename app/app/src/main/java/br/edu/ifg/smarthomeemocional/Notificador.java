@@ -20,6 +20,7 @@ import org.json.JSONObject;
  * Botões:
  * - TOCAR_AUDIO: abre o player e toca o áudio padrão (ruído marrom ou música). O áudio começa por toque do usuário,
  *   porque o Android restringe reprodução iniciada em segundo plano.
+ * - RESPIRAR: abre a respiração guiada (funciona mesmo sem nenhum aparelho da casa).
  * - ESTOU_BEM: envia o autorrelato BEM sem abrir o app.
  */
 public final class Notificador {
@@ -89,12 +90,41 @@ public final class Notificador {
         contexto.getSystemService(NotificationManager.class).notify(ID_ALERTA, b.build());
     }
 
+    /**
+     * Aviso montado no próprio celular (sem servidor, etapa 10). Mesmos botões; o texto diz
+     * que a casa não vai mudar agora.
+     */
+    public static void mostrarLocal(Context contexto, String estado) {
+        try {
+            boolean elevado = "ELEVADO".equals(estado);
+            JSONObject n = new JSONObject()
+                    .put("deve_notificar", true)
+                    .put("titulo", elevado ? "Seus batimentos estão bem acima do habitual"
+                            : "Sua frequência subiu um pouco")
+                    .put("mensagem", "Que tal uma pausa? Sem conexão com a casa agora, "
+                            + "então as luzes não vão mudar.")
+                    .put("botoes", new JSONArray()
+                            .put(new JSONObject().put("id", "RESPIRAR").put("rotulo", "Respirar"))
+                            .put(new JSONObject().put("id", "TOCAR_AUDIO").put("rotulo", "Tocar áudio"))
+                            .put(new JSONObject().put("id", "ESTOU_BEM").put("rotulo", "Estou bem")));
+            mostrarSeHouver(contexto, new JSONObject().put("notificacao", n));
+        } catch (org.json.JSONException ignorada) {
+            // valores simples
+        }
+    }
+
     private static PendingIntent acaoDoBotao(Context contexto, String id) {
         if ("TOCAR_AUDIO".equals(id)) {
             Intent i = new Intent(contexto, PlayerActivity.class)
                     .putExtra(PlayerActivity.EXTRA_TOCAR_AUDIO, true)
                     .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             return PendingIntent.getActivity(contexto, 1, i, flags());
+        }
+        if ("RESPIRAR".equals(id)) {
+            Intent i = new Intent(contexto, RespiracaoActivity.class)
+                    .putExtra(RespiracaoActivity.EXTRA_INICIAR, true)
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            return PendingIntent.getActivity(contexto, 3, i, flags());
         }
         if ("ESTOU_BEM".equals(id)) {
             Intent i = new Intent(contexto, AcaoNotificacaoReceiver.class)

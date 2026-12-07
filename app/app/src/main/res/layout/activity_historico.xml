@@ -1,96 +1,264 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Histórico (UC05, RF09): gráfico de FC e estados, episódios com ações, autorrelatos. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Histórico: gráfico da FC com o padrão pessoal, tempo em cada estado e momentos de atenção -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <include layout="@layout/barra_topo" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Histórico"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/grupoPeriodo"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
-            <RadioButton
-                android:id="@+id/periodo6h"
+            <RadioGroup
+                android:id="@+id/grupoPeriodo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_segmento"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <RadioButton
+                    android:id="@+id/periodo6h"
+                    style="@style/Segmento"
+                    android:text="6 horas" />
+
+                <RadioButton
+                    android:id="@+id/periodo24h"
+                    style="@style/Segmento"
+                    android:checked="true"
+                    android:text="24 horas" />
+
+                <RadioButton
+                    android:id="@+id/periodo7d"
+                    style="@style/Segmento"
+                    android:text="7 dias" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:id="@+id/cartaoResumo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_cartao_20"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="60dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_icone_suave"
+                    android:contentDescription="@null"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_historico"
+                    app:tint="@color/primaria_texto" />
+
+                <TextView
+                    style="@style/Texto.Item"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:text="Resumo da semana" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_seta_direita"
+                    app:tint="@color/suave" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_cartao"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Texto.Secao"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Seus batimentos" />
+
+                <TextView
+                    style="@style/Texto.Legenda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Média a cada 10 minutos" />
+
+                <br.edu.ifg.smarthomeemocional.GraficoFcView
+                    android:id="@+id/grafico"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginTop="12dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="16dp"
+                        android:layout_height="2dp"
+                        android:background="@color/suave" />
+
+                    <TextView
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Seu padrão"
+                        android:textSize="12sp" />
+
+                    <View
+                        android:layout_width="14dp"
+                        android:layout_height="10dp"
+                        android:layout_marginStart="16dp"
+                        android:background="@color/faixa_atencao" />
+
+                    <TextView
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Faixa de atenção"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- tempo em cada estado -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_cartao_20"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/pctNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/manrope_extrabold"
+                        android:text="—"
+                        android:textColor="@color/primaria_texto"
+                        android:textSize="20sp" />
+
+                    <TextView
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tranquilo"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_cartao_20"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/pctLeve"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/manrope_extrabold"
+                        android:text="—"
+                        android:textColor="@color/leve_texto"
+                        android:textSize="20sp" />
+
+                    <TextView
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Atenção leve"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_cartao_20"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/pctElevado"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/manrope_extrabold"
+                        android:text="—"
+                        android:textColor="@color/elevado_texto"
+                        android:textSize="20sp" />
+
+                    <TextView
+                        style="@style/Texto.Legenda"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Atenção"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Texto.Secao"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="6 h" />
+                android:layout_marginTop="22dp"
+                android:text="Momentos de atenção" />
 
-            <RadioButton
-                android:id="@+id/periodo24h"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/listaMomentos"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="24 h" />
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_cartao"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp" />
+        </LinearLayout>
+    </ScrollView>
 
-            <RadioButton
-                android:id="@+id/periodo7d"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="7 dias" />
-        </RadioGroup>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="FC média por janela de 10 min (● normal verde, leve âmbar, elevado vermelho; ○ descartada)"
-            android:textSize="12sp" />
-
-        <br.edu.ifg.smarthomeemocional.GraficoFcView
-            android:id="@+id/grafico"
-            android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="8dp" />
-
-        <TextView
-            android:id="@+id/textoResumo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Ajustes do ambiente"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/textoEpisodios"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textSize="12sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Autorrelatos"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/textoAutorrelatos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textSize="12sp" />
-    </LinearLayout>
-</ScrollView>
+    <include layout="@layout/navegacao_inferior" />
+</LinearLayout>

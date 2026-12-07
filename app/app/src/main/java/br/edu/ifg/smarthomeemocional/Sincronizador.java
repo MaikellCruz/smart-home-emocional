@@ -38,6 +38,10 @@ public class Sincronizador {
         public int duplicadas;
         public JSONObject ultimaResposta; // resposta completa do último lote (ou null)
         public String resumo;
+        /** Etapa 10: sem servidor, avaliado no celular. */
+        public boolean offline;
+        public ModoOffline.Resultado local;
+        public int itensEnviados;
     }
 
     private final Context contexto;
@@ -79,6 +83,45 @@ public class Sincronizador {
         r.lidas = amostras.size();
 
         // Envia em lotes de até 500. Lista vazia também é enviada: devolve o estado atual.
+        // Etapa 10: sem servidor (nem achado de novo na rede), avalia no celular. O marco não
+        // avança: as mesmas medições vão para o servidor quando ele voltar.
+        try {
+            enviarLotes(cliente, amostras, r);
+        } catch (ErroServidor e) {
+            if (!e.semConexao()) {
+                throw e;
+            }
+            r.offline = true;
+            r.local = ModoOffline.avaliarAgora(contexto);
+            r.resumo = "Sem conexão com o servidor às " + hora(Instant.now())
+                    + ". Avaliado no celular: " + r.local.estado
+                    + (r.local.avisou ? " (aviso mostrado)" : "")
+                    + ". Itens guardados para enviar: " + FilaOffline.tamanho(contexto);
+            config.setUltimoResumo(r.resumo);
+            return r;
+        }
+
+        // só avança depois que todos os lotes deram certo
+        config.confirmarEnvio(agora, leitura.ultimaNova, leitura.passos.novaBase);
+        // Etapa 10: entrega o que ficou guardado no celular e atualiza o pacote do modo offline
+        try {
+            r.itensEnviados = FilaOffline.enviar(contexto, cliente);
+            ModoOffline.guardarPacote(contexto, cliente.pacoteOffline());
+        } catch (ErroServidor ignorada) {
+            // tenta de novo no próximo ciclo
+        }
+        r.resumo = montarResumo(r, amostras)
+                + (leitura.passos.usouProporcional
+                ? "\n(passos: primeira leitura, estimativa proporcional)" : "")
+                + (r.itensEnviados > 0 ? "\nItens do celular enviados: " + r.itensEnviados : "");
+        config.setUltimoResumo(r.resumo);
+        // RF05: mostra a notificação que o servidor mandou (se deve_notificar = true)
+        Notificador.mostrarSeHouver(contexto, r.ultimaResposta);
+        return r;
+    }
+
+    private void enviarLotes(ClienteServidor cliente, List<Amostra> amostras, Resultado r)
+            throws ErroServidor {
         int i = 0;
         do {
             List<Amostra> lote = new ArrayList<>(
@@ -89,16 +132,6 @@ public class Sincronizador {
             r.ultimaResposta = resposta;
             i += MAX_POR_LOTE;
         } while (i < amostras.size());
-
-        // só avança depois que todos os lotes deram certo
-        config.confirmarEnvio(agora, leitura.ultimaNova, leitura.passos.novaBase);
-        r.resumo = montarResumo(r, amostras)
-                + (leitura.passos.usouProporcional
-                ? "\n(passos: primeira leitura, estimativa proporcional)" : "");
-        config.setUltimoResumo(r.resumo);
-        // RF05: mostra a notificação que o servidor mandou (se deve_notificar = true)
-        Notificador.mostrarSeHouver(contexto, r.ultimaResposta);
-        return r;
     }
 
     private static String hora(Instant t) {

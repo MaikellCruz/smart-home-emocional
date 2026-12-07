@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: a tela inicial do sistema usa o fundo e o ícone da marca -->
+<resources>
+    <style name="Theme.SmartHomeEmocional.Abertura" parent="Theme.SmartHomeEmocional">
+        <item name="android:windowSplashScreenBackground">@color/fundo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_marca_frente</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/marca_salvia</item>
+    </style>
+</resources>

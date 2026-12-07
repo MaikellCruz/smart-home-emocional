@@ -1,11 +1,13 @@
 """Rotas da etapa 4: estado, autorrelato, preferências, regras, dispositivos, histórico,
-"Desfazer", exclusão de dados e modo demonstração."""
+"Desfazer", exclusão de dados e modo demonstração.
+Etapa 7: "A casa ajudou?", horário de silêncio e exportação dos dados."""
 
 from __future__ import annotations
 
 import uuid
 from dataclasses import asdict
-from datetime import datetime, timedelta
+import json
+from datetime import datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
@@ -20,7 +22,10 @@ from app.api.esquemas import (
     AvaliacaoSaida,
     DemoEstadoEntrada,
     DispositivoSaida,
+    EpisodioPendente,
     EpisodioSaida,
+    FeedbackEntrada,
+    FeedbackSaida,
     PreferenciasEsquema,
     RegrasEsquema,
     RespostaAmostras,
@@ -29,6 +34,7 @@ from app.api.esquemas import (
     RespostaExclusao,
     RespostaHistorico,
     RespostaRestauracao,
+    SilencioEsquema,
     UltimaAmostra,
 )
 from app.api.rotas import agora, exigir_consentimento, notificacao_saida, usuario_atual
@@ -40,6 +46,7 @@ from app.persistencia.banco import obter_sessao
 from app.persistencia.modelos import (
     Autorrelato,
     Dispositivo,
+    Episodio,
     EstadoAtual,
     Preferencias,
     RegrasConfigModelo,
@@ -67,17 +74,28 @@ def estado_atual(
     e = sessao.get(EstadoAtual, usuario.id)
     a = repositorio.ultima_amostra(sessao, usuario.id)
     suspenso = repositorio.acoes_suspensas_ate(sessao, usuario.id)
+    instante = agora()
+    episodio = repositorio.episodio_aberto(sessao, usuario.id)
+    base = repositorio.linha_base_vigente(sessao, usuario.id)
+    pendente = repositorio.episodio_para_feedback(sessao, usuario.id, instante)
     return RespostaEstado(
         estado=e.estado,
         ultima_mudanca=e.ultima_mudanca,
         ultima_amostra=(UltimaAmostra(momento=a.momento, fc_bpm=a.fc_bpm, passos=a.passos,
                                       recebido_em=a.recebido_em) if a else None),
-        calibrado=repositorio.linha_base_vigente(sessao, usuario.id) is not None,
+        calibrado=base is not None,
         pausado=repositorio.obter_preferencias(sessao, usuario.id).pausado,
         acoes_suspensas_ate=suspenso if suspenso and suspenso > agora() else None,
-        episodio_em_andamento=repositorio.episodio_aberto(sessao, usuario.id) is not None,
+        episodio_em_andamento=episodio is not None,
         consentimento=usuario.consentimento_em is not None,
         modo_demonstracao=obter_config().modo_demonstracao,
+        ajustes_ativos=(sorted(repositorio.tipos_executados_com_sucesso(sessao, episodio.id))
+                        if episodio else []),
+        padrao_bpm=round(base.mu, 1) if base else None,
+        feedback_pendente=(EpisodioPendente(id=pendente.id, inicio=pendente.inicio,
+                                            fim=pendente.fim, estado_max=pendente.estado_max)
+                           if pendente else None),
+        em_silencio=repositorio.esta_em_silencio(sessao, usuario.id, instante),
     )
 
 
@@ -213,7 +231,9 @@ def historico(
     i = ler(inicio, f - timedelta(hours=24), "inicio")
     avaliacoes = repositorio.avaliacoes_entre(sessao, usuario.id, i, f, limite)
     episodios = []
-    for ep in repositorio.episodios_entre(sessao, usuario.id, i, f):
+    lista_eps = repositorio.episodios_entre(sessao, usuario.id, i, f)
+    respostas = repositorio.feedbacks_de(sessao, [ep.id for ep in lista_eps])
+    for ep in lista_eps:
         acoes = [
             AcaoHistorico(
                 tipo=a.tipo, restauracao=a.restauracao, sucesso=a.sucesso, erro=a.erro,
@@ -224,7 +244,7 @@ def historico(
         ]
         episodios.append(EpisodioSaida(id=ep.id, inicio=ep.inicio, fim=ep.fim,
                                        estado_max=ep.estado_max, restaurado=ep.restaurado,
-                                       acoes=acoes))
+                                       acoes=acoes, ajudou=respostas.get(ep.id)))
     return RespostaHistorico(
         inicio=i,
         fim=f,
@@ -240,6 +260,9 @@ def historico(
         episodios=episodios,
         autorrelatos=[AutorrelatoSaida(tipo=r.tipo, momento=r.momento)
                       for r in repositorio.autorrelatos_entre(sessao, usuario.id, i, f)],
+        do_celular=[{"tipo": it.tipo, "momento": it.momento, "dados": json.loads(it.dados or "{}")}
+                    for it in repositorio.itens_do_celular_entre(sessao, usuario.id, i, f)
+                    if it.tipo != "AUTORRELATO"],  # relatos já aparecem em "autorrelatos"
     )
 
 
@@ -263,6 +286,72 @@ def desfazer_ambiente(
         restaurado=all(r.status != "FALHA" for r in resultados),
         resultados=_acoes_saida(resultados),
     )
+
+
+# ---------- "A casa ajudou?" (eficácia percebida) ----------
+
+@roteador.post("/episodios/{episodio_id}/feedback", response_model=FeedbackSaida)
+def responder_feedback(
+    episodio_id: int,
+    entrada: FeedbackEntrada,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(usuario_atual),
+) -> FeedbackSaida:
+    """Registra (ou troca) a resposta do usuário sobre um episódio já encerrado."""
+    ep = sessao.get(Episodio, episodio_id)
+    if ep is None or ep.usuario_id != usuario.id:
+        raise ErroApi(404, "EPISODIO_NAO_ENCONTRADO", "Episódio não encontrado.")
+    if ep.fim is None:
+        raise ErroApi(409, "EPISODIO_EM_ANDAMENTO",
+                      "O episódio ainda não terminou; responda depois que a casa voltar ao normal.")
+    f = repositorio.gravar_feedback(sessao, ep, entrada.ajudou, agora())
+    sessao.commit()
+    return FeedbackSaida(episodio_id=ep.id, ajudou=f.ajudou, respondido_em=f.respondido_em)
+
+
+# ---------- horário de silêncio ----------
+
+def _silencio_saida(h) -> SilencioEsquema:
+    return SilencioEsquema(ativo=h.ativo, inicio=h.inicio.strftime("%H:%M"),
+                           fim=h.fim.strftime("%H:%M"))
+
+
+@roteador.get("/silencio", response_model=SilencioEsquema)
+def ler_silencio(
+    sessao: Session = Depends(obter_sessao), usuario: Usuario = Depends(usuario_atual)
+) -> SilencioEsquema:
+    h = repositorio.obter_silencio(sessao, usuario.id)
+    sessao.commit()
+    return _silencio_saida(h)
+
+
+@roteador.put("/silencio", response_model=SilencioEsquema)
+def gravar_silencio(
+    entrada: SilencioEsquema,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(usuario_atual),
+) -> SilencioEsquema:
+    """Durante o silêncio: sem luz nem fala da Alexa; o ar e a notificação continuam."""
+    inicio = time.fromisoformat(entrada.inicio)
+    fim = time.fromisoformat(entrada.fim)
+    if inicio == fim:
+        raise ErroApi(422, "SILENCIO_INVALIDO", "Início e fim do silêncio não podem ser iguais.",
+                      [{"campo": "fim", "problema": "igual ao início"}])
+    h = repositorio.obter_silencio(sessao, usuario.id)
+    h.ativo, h.inicio, h.fim = entrada.ativo, inicio, fim
+    sessao.commit()
+    return _silencio_saida(h)
+
+
+# ---------- exportação dos dados (LGPD, art. 18, V: portabilidade) ----------
+
+@roteador.get("/dados/exportar")
+def exportar_dados(
+    sessao: Session = Depends(obter_sessao), usuario: Usuario = Depends(usuario_atual)
+) -> dict:
+    """Devolve, em JSON, tudo o que o servidor guarda sobre o usuário."""
+    return {"gerado_em": agora(), "formato": "smart-home-emocional/1",
+            **repositorio.exportar_dados(sessao, usuario.id)}
 
 
 # ---------- exclusão de dados (LGPD, T08) ----------

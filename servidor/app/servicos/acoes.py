@@ -62,7 +62,8 @@ def reagir(
         except ErroClima:
             temp = None  # decide sem o clima (o ar fica IGNORADO, com o motivo)
 
-    planejadas = PoliticaDeAcoes().decidir(estado, prefs, temp, set(disps))
+    silencio = repositorio.esta_em_silencio(sessao, usuario_id, agora)
+    planejadas = PoliticaDeAcoes().decidir(estado, prefs, temp, set(disps), silencio=silencio)
     resultados = [ResultadoAcao(p.tipo, IGNORADA, motivo=p.motivo)
                   for p in planejadas if not p.executar]
     a_executar = [p for p in planejadas if p.executar]

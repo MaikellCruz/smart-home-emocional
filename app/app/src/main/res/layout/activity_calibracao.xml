@@ -1,88 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Calibração da linha de base (UC02, RF12). -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Calibração: padrão pessoal atual e nova calibração a partir de um período de repouso -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <include layout="@layout/barra_topo" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="match_parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Calibração"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="A calibração calcula o seu padrão de frequência cardíaca em repouso (média e desvio-padrão). Escolha um período recente em que você esteve em repouso, por exemplo dormindo. São necessárias pelo menos 12 janelas de 10 minutos sem movimento (cerca de 2 horas)." />
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
 
-        <TextView
-            android:id="@+id/textoAtual"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#33888888"
-            android:padding="12dp"
-            android:text="Carregando..." />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_estado"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Período de repouso" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
+                    android:letterSpacing="0.06"
+                    android:text="SEU PADRÃO EM REPOUSO"
+                    android:textColor="@color/primaria_texto"
+                    android:textSize="12sp" />
 
-        <RadioGroup
-            android:id="@+id/grupoPeriodo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+                <TextView
+                    android:id="@+id/textoPadrao"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/manrope_extrabold"
+                    android:text="—"
+                    android:textColor="@color/texto"
+                    android:textSize="40sp" />
 
-            <RadioButton
-                android:id="@+id/opcaoUltimas"
+                <TextView
+                    android:id="@+id/textoDetalhe"
+                    style="@style/Texto.Corpo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="O app compara seus batimentos com o seu próprio padrão, e não com uma média geral. Para medir esse padrão, escolha um período em que você esteve em repouso, como uma noite de sono com o relógio no pulso." />
+
+            <TextView
+                style="@style/Texto.Secao"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="As últimas horas (escolha abaixo)" />
+                android:layout_marginTop="22dp"
+                android:text="Período de repouso" />
 
-            <RadioButton
-                android:id="@+id/opcaoNoite"
-                android:layout_width="wrap_content"
+            <RadioGroup
+                android:id="@+id/grupoPeriodo"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="A última noite (00:00 às 06:00)" />
-        </RadioGroup>
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_segmento"
+                android:orientation="horizontal"
+                android:padding="4dp">
 
-        <TextView
-            android:id="@+id/textoHoras"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Últimas 3 horas" />
+                <RadioButton
+                    android:id="@+id/opcaoNoite"
+                    style="@style/Segmento"
+                    android:checked="true"
+                    android:text="Última noite" />
 
-        <SeekBar
-            android:id="@+id/barraHoras"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="10"
-            android:progress="1" />
+                <RadioButton
+                    android:id="@+id/opcaoHoras"
+                    style="@style/Segmento"
+                    android:text="Últimas horas" />
+            </RadioGroup>
 
-        <Button
-            android:id="@+id/botaoCalibrar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Calibrar" />
+            <TextView
+                android:id="@+id/textoPeriodo"
+                style="@style/Texto.Legenda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Das 0h às 6h da última noite." />
 
-        <TextView
-            android:id="@+id/textoResultado"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-    </LinearLayout>
-</ScrollView>
+            <LinearLayout
+                android:id="@+id/linhaHoras"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_cartao_20"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/textoHoras"
+                    style="@style/Texto.Item"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <SeekBar
+                    android:id="@+id/barraHoras"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:max="10"
+                    android:progress="4"
+                    android:progressBackgroundTint="@color/trilha"
+                    android:progressTint="@color/primaria"
+                    android:thumbTint="@color/primaria" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botaoCalibrar"
+                style="@style/Botao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Calibrar agora" />
+
+            <TextView
+                android:id="@+id/textoResultado"
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

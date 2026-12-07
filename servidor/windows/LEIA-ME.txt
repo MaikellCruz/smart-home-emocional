@@ -1,0 +1,24 @@
+Ligar o servidor sem PowerShell
+================================
+
+1. Uma vez só: dois cliques em "Instalar atalhos.bat" (nesta pasta).
+   - Cria "Ligar Smart Home" e "Desligar Smart Home" na área de trabalho e no menu Iniciar.
+   - Pergunta se o servidor deve ligar junto com o Windows.
+   - Pergunta se o computador deve deixar de suspender quando estiver na tomada.
+
+2. No dia a dia: dois cliques em "Ligar Smart Home".
+   O servidor liga sem janela preta e o navegador abre a página do servidor
+   (com o código QR para conectar o app). Se já estiver ligado, só abre a página.
+
+3. Para desligar: "Desligar Smart Home".
+
+Se algo der errado, o registro fica em: servidor\logs\servidor.log
+
+Na primeira vez, o Windows pode perguntar se o Python pode usar a rede:
+marque "Redes privadas" e permita. Sem isso, o celular não alcança o servidor.
+
+Esqueceu a senha da conta?
+--------------------------
+Dois cliques em "Redefinir senha.bat" (nesta pasta) ou, no menu Iniciar,
+"Smart Home - Redefinir senha". Digite a nova senha duas vezes (ela não aparece
+enquanto você digita) e entre de novo no app com ela.

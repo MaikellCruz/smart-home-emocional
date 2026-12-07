@@ -39,6 +39,20 @@ class Settings(BaseSettings):
     # Liga os endpoints /v1/demo/* (só para demonstração; deixe false no uso normal).
     modo_demonstracao: bool = False
 
+    # Login (etapa 9). ID de cliente Web do Google (Google Cloud Console), usado para
+    # conferir o token na recuperação de senha com o Google. Vazio = opção desligada.
+    google_client_id: str = ""
+    # Dias sem uso até a sessão do app expirar.
+    sessao_dias: int = 30
+
+    # Etapa 10 (rede e modo offline)
+    # Amostras que chegam atrasadas (o celular ficou sem servidor) só vão para o histórico:
+    # a casa só age se a janela avaliada terminou há no máximo isso. 0 = sem limite.
+    atraso_max_acao_min: int = 30
+    # Anunciar o servidor na rede (mDNS) e reencontrar o Home Assistant quando o IP mudar.
+    anunciar_na_rede: bool = True
+    porta: int = 8000
+
     # Clima (Open-Meteo). Padrão: centro de Jataí-GO (não é o endereço da casa).
     latitude: float = -17.88
     longitude: float = -51.72

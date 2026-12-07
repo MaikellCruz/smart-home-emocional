@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Linha de situação: ícone, título, detalhe e selo (Rede e acesso, Aguardando envio) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="12dp">
+
+    <ImageView
+        android:id="@+id/iconeStatus"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_icone_suave"
+        android:contentDescription="@null"
+        android:padding="9dp"
+        android:src="@drawable/ic_casa"
+        app:tint="@color/primaria_texto" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/tituloStatus" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" />
+        <TextView android:id="@+id/subStatus" style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/seloStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/bg_selo" android:fontFamily="@font/inter_semibold" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingEnd="10dp" android:paddingBottom="4dp" android:textColor="@color/primaria_texto" android:textSize="12sp" />
+</LinearLayout>

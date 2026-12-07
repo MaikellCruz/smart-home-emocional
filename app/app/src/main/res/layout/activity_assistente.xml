@@ -1,0 +1,591 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Assistente de primeira configuração: 7 passos na mesma tela (Boas-vindas … Tudo pronto) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/cabecalho"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="16dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+            <ImageButton android:id="@+id/botaoVoltar" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Voltar" android:src="@drawable/ic_voltar" app:tint="@color/texto" />
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <TextView android:id="@+id/textoPasso" style="@style/Texto.Rotulo" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/barras" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginStart="16dp" android:baselineAligned="false"
+                android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/bg_chip" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/bg_chip" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/bg_chip" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/bg_chip" />
+            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/bg_chip" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/rolagem"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:id="@+id/passo0"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="visible">
+
+            <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_gravity="center_horizontal" android:layout_marginTop="40dp" android:contentDescription="Smart Home Emocional" android:src="@drawable/logo_marca" />
+
+            <TextView style="@style/Texto.Titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:gravity="center" android:text="Sua casa no seu ritmo" android:textSize="28sp" />
+
+            <TextView style="@style/Texto.Corpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:text="O app acompanha seus batimentos pelo relógio e ajusta luz, ar-condicionado e sons quando eles ficam acima do seu padrão." />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="vertical">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" android:src="@drawable/ic_check" app:tint="@color/primaria" />
+                    <TextView style="@style/Texto.Corpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="Conectar o servidor da casa" android:textColor="@color/texto" android:textSize="14sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" android:src="@drawable/ic_check" app:tint="@color/primaria" />
+                    <TextView style="@style/Texto.Corpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="Escolher a luminária, o ar e a Alexa" android:textColor="@color/texto" android:textSize="14sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" android:src="@drawable/ic_check" app:tint="@color/primaria" />
+                    <TextView style="@style/Texto.Corpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="Permitir o acesso aos batimentos" android:textColor="@color/texto" android:textSize="14sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" android:src="@drawable/ic_check" app:tint="@color/primaria" />
+                    <TextView style="@style/Texto.Corpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="Conhecer o seu ritmo (calibração)" android:textColor="@color/texto" android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:text="Leva uns 5 minutos." />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passo1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/t1"
+                style="@style/Texto.Titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Conecte o servidor da casa" />
+
+            <TextView
+                android:id="@+id/d1"
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="É o computador que roda o Smart Home Emocional. Ele precisa estar ligado e na mesma rede Wi-Fi do celular." />
+
+            <!-- etapa 10: procurar na rede → código de 6 dígitos; sem achar → dicas; manual = QR/digitar -->
+            <LinearLayout android:id="@+id/modoProcurar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <FrameLayout android:layout_width="match_parent" android:layout_height="150dp" android:layout_marginTop="8dp">
+                    <View android:id="@+id/radar1" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:alpha="0" android:background="@drawable/bg_circulo_primaria" />
+                    <View android:id="@+id/radar2" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:alpha="0" android:background="@drawable/bg_circulo_primaria" />
+                    <ImageView android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:background="@drawable/bg_circulo_borda" android:contentDescription="@null" android:padding="20dp" android:src="@drawable/ic_wifi" app:tint="@color/primaria" />
+                </FrameLayout>
+                <TextView android:id="@+id/rotuloAchados" style="@style/Texto.Secao" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Encontrado na rede" android:visibility="gone" />
+                <LinearLayout android:id="@+id/listaServidores" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                <TextView android:id="@+id/textoProcurando" style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="Procurando…" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/modoCodigo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_cartao_20" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null" android:src="@drawable/ic_computador" app:tint="@color/primaria" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/nomeServidorCodigo" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" />
+                        <TextView android:id="@+id/ipServidorCodigo" style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </LinearLayout>
+                <EditText android:id="@+id/campoPareamento" android:layout_width="match_parent" android:layout_height="68dp" android:layout_marginTop="14dp" android:background="@drawable/bg_campo" android:fontFamily="@font/manrope_bold" android:gravity="center" android:hint="000000" android:importantForAutofill="no" android:inputType="number" android:letterSpacing="0.4" android:maxLength="6" android:textColor="@color/texto" android:textColorHint="@color/borda_forte" android:textSize="32sp" />
+                <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="O código muda a cada 5 minutos e só vale uma vez." />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/modoProblema" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_cartao_20" android:orientation="vertical" android:padding="16dp">
+                    <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1. O computador está ligado?" android:textSize="14sp" />
+                    <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:text="Dê dois cliques em “Ligar Smart Home” na área de trabalho." />
+                    <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2. Mesmo Wi-Fi?" android:textSize="14sp" />
+                    <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:text="Celular e computador precisam estar na mesma rede." />
+                    <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3. Firewall do Windows" android:textSize="14sp" />
+                    <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Na primeira vez, permita o Python em “Redes privadas”." />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:baselineAligned="false" android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/botaoIrQr" style="@style/Botao.Secundario" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:text="Ler código QR" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/botaoIrManual" style="@style/Botao.Secundario" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:text="Digitar endereço" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/modoManual" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoQr"
+                    style="@style/Botao.Secundario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="Ler o código QR do servidor"
+                    app:icon="@drawable/ic_qr"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/primaria" />
+
+                <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:text="No computador, abra http://localhost:8000/pareamento" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_cartao_20"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView style="@style/Texto.Rotulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Endereço" android:textSize="12sp" />
+                    <EditText android:id="@+id/campoServidor" style="@style/Campo" android:layout_marginTop="6dp" android:hint="http://192.168.0.10:8000" android:importantForAutofill="no" android:inputType="textUri" />
+
+                    <TextView style="@style/Texto.Rotulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Código de acesso" android:textSize="12sp" />
+                    <EditText android:id="@+id/campoCodigo" style="@style/Campo" android:layout_marginTop="6dp" android:hint="API_TOKEN do servidor" android:importantForAutofill="no" android:inputType="textPassword" />
+
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/okServidor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_ok"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_circulo_primaria" android:contentDescription="@null" android:padding="7dp" android:src="@drawable/ic_check" app:tint="@color/sobre_primaria" />
+
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/okServidorTitulo" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" />
+                    <TextView android:id="@+id/okServidorTexto" style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto2" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passo2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/t2"
+                style="@style/Texto.Titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ligue o Home Assistant" />
+
+            <TextView
+                android:id="@+id/d2"
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="É por ele que o sistema controla os aparelhos. O endereço e a chave ficam guardados só no servidor da casa." />
+
+            <!-- etapa 10: o servidor procura o Home Assistant; "Entrar com o Home Assistant" -->
+            <LinearLayout android:id="@+id/modoHaProcurar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/textoHaProcurando" style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Procurando o Home Assistant na rede…" />
+                <LinearLayout android:id="@+id/listaHa" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                <TextView style="@style/Texto.Corpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_cartao_20" android:padding="16dp" android:text="Você vai entrar com o mesmo usuário e senha que usa no Home Assistant. O app nunca vê a sua senha." android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/botaoHaAvancado" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Avançado: usar outro endereço ou token" android:textAllCaps="false" android:textColor="@color/suave" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/modoHaManual" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_cartao_20"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView style="@style/Texto.Rotulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Endereço do Home Assistant" android:textSize="12sp" />
+                <EditText android:id="@+id/campoHa" style="@style/Campo" android:layout_marginTop="6dp" android:hint="http://192.168.0.20" android:importantForAutofill="no" android:inputType="textUri" />
+
+                <TextView style="@style/Texto.Rotulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Chave de acesso de longa duração" android:textSize="12sp" />
+                <EditText android:id="@+id/campoChave" style="@style/Campo" android:layout_marginTop="6dp" android:hint="Cole a chave aqui" android:importantForAutofill="no" android:inputType="textPassword" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botaoComoChave"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Como criar a chave no Home Assistant"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primaria_texto" />
+            </LinearLayout>
+
+            
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/modoHaConectado" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <include android:id="@+id/okHaConectado" layout="@layout/caixa_ok" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" />
+                <LinearLayout android:id="@+id/listaHaContagem" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_cartao_20" android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp" />
+                <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Para tirar o acesso depois: no perfil do Home Assistant, em Segurança, apague o token “Smart Home Emocional”." />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/okHa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_ok"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_circulo_primaria" android:contentDescription="@null" android:padding="7dp" android:src="@drawable/ic_check" app:tint="@color/sobre_primaria" />
+
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/okHaTitulo" style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" />
+                    <TextView android:id="@+id/okHaTexto" style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto2" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passo3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/t3"
+                style="@style/Texto.Titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Escolha os aparelhos" />
+
+            <TextView
+                android:id="@+id/d3"
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="O app mostra o que o Home Assistant já conhece. Toque em Testar para ver qual é qual." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_cartao_20"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="7dp" android:src="@drawable/ic_luz" app:tint="@color/primaria_texto" />
+                    <TextView style="@style/Texto.Secao" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:text="Luminária" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/testarLuz"
+                        style="@style/Botao.Secundario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Testar"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <RadioGroup android:id="@+id/grupoLuz" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_cartao_20"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="7dp" android:src="@drawable/ic_ar" app:tint="@color/primaria_texto" />
+                    <TextView style="@style/Texto.Secao" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:text="Ar-condicionado" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/testarAr"
+                        style="@style/Botao.Secundario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Testar"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <RadioGroup android:id="@+id/grupoAr" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_cartao_20"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="7dp" android:src="@drawable/ic_audio" app:tint="@color/primaria_texto" />
+                    <TextView style="@style/Texto.Secao" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:text="Alexa (opcional)" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/testarVoz"
+                        style="@style/Botao.Secundario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Falar"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <RadioGroup android:id="@+id/grupoVoz" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/textoTeste" style="@style/Texto.Corpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/primaria_texto" android:visibility="gone" />
+
+            <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Não encontrou um aparelho? Ele precisa ser adicionado primeiro no Home Assistant (Tuya, LG ThinQ, Alexa)." />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passo4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/t4"
+                style="@style/Texto.Titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Permissões" />
+
+            <TextView
+                android:id="@+id/d4"
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="O app lê só frequência cardíaca e passos. Nada sai da sua rede de casa." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_cartao_20"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="64dp" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="8dp" android:src="@drawable/ic_batimento" app:tint="@color/primaria_texto" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Batimentos e passos" android:textSize="14sp" />
+                        <TextView style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Health Connect, também em segundo plano" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/prontoSaude" android:layout_width="wrap_content" android:layout_height="wrap_content" android:drawablePadding="4dp" android:fontFamily="@font/inter_semibold" android:text="Pronto" android:textColor="@color/primaria_texto" android:textSize="13sp" android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/botaoSaude" style="@style/Botao" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="40dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="Permitir" android:textSize="13sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="64dp" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="8dp" android:src="@drawable/ic_sino" app:tint="@color/primaria_texto" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notificações" android:textSize="14sp" />
+                        <TextView style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Para avisar quando os batimentos subirem" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/prontoNotif" android:layout_width="wrap_content" android:layout_height="wrap_content" android:drawablePadding="4dp" android:fontFamily="@font/inter_semibold" android:text="Pronto" android:textColor="@color/primaria_texto" android:textSize="13sp" android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/botaoNotif" style="@style/Botao" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="40dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="Permitir" android:textSize="13sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="64dp" android:baselineAligned="false"
+                android:orientation="horizontal">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="8dp" android:src="@drawable/ic_bateria" app:tint="@color/primaria_texto" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bateria sem restrições" android:textSize="14sp" />
+                        <TextView style="@style/Texto.Legenda" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Para sincronizar com a tela apagada" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/prontoBateria" android:layout_width="wrap_content" android:layout_height="wrap_content" android:drawablePadding="4dp" android:fontFamily="@font/inter_semibold" android:text="Pronto" android:textColor="@color/primaria_texto" android:textSize="13sp" android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/botaoBateria" style="@style/Botao" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="40dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="Permitir" android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <CheckBox
+                android:id="@+id/caixaConsentimento"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:buttonTint="@color/primaria"
+                android:paddingStart="8dp"
+                android:text="Concordo com o uso dos meus batimentos e passos para estimar o estresse, em uso não clínico, conforme a política de privacidade. Posso apagar meus dados quando quiser."
+                android:textColor="@color/texto2"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botaoPolitica"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ler a política de privacidade"
+                android:textAllCaps="false"
+                android:textColor="@color/primaria_texto" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passo5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/t5"
+                style="@style/Texto.Titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Vamos conhecer seu ritmo" />
+
+            <TextView
+                android:id="@+id/d5"
+                style="@style/Texto.Corpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Para comparar seus batimentos com o seu próprio padrão, o app usa algumas horas de repouso com o relógio no pulso." />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_demo"
+                android:padding="16dp"
+                android:text="Durma com o relógio hoje. Amanhã de manhã, toque em &quot;Calibrar meu padrão&quot; no Início."
+                android:textColor="@color/leve_texto"
+                android:textSize="14sp" />
+
+            <RadioGroup android:id="@+id/grupoCalibrar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="vertical">
+                <RadioButton android:id="@+id/calibrarDepois" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_opcao" android:buttonTint="@color/primaria" android:checked="true" android:minHeight="64dp" android:padding="12dp" android:text="Calibrar depois da noite de hoje (recomendado)" android:textColor="@color/texto" android:textSize="15sp" />
+                <RadioButton android:id="@+id/calibrarAgora" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/bg_opcao" android:buttonTint="@color/primaria" android:minHeight="64dp" android:padding="12dp" android:text="Já tenho dados de repouso: calibrar agora" android:textColor="@color/texto" android:textSize="15sp" />
+            </RadioGroup>
+
+            <TextView style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Até calibrar, o app mostra seus batimentos, mas não faz avisos nem muda a casa." />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passo6"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <ImageView android:layout_width="88dp" android:layout_height="88dp" android:layout_gravity="center_horizontal" android:layout_marginTop="48dp" android:background="@drawable/bg_icone_suave" android:contentDescription="@null" android:padding="22dp" android:src="@drawable/ic_check" app:tint="@color/primaria" />
+            <TextView style="@style/Texto.Titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:gravity="center" android:text="Tudo pronto" android:textSize="28sp" />
+            <TextView style="@style/Texto.Corpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="Sua casa já está conectada. Depois da calibração, ela começa a acompanhar o seu ritmo." />
+            <TextView android:id="@+id/textoResumo" style="@style/Texto.Corpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="@drawable/bg_cartao_20" android:lineSpacingMultiplier="1.5" android:padding="18dp" android:textColor="@color/texto" />
+
+        </LinearLayout>
+
+        </FrameLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/botaoPrincipal"
+            style="@style/Botao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Começar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/botaoSecundario"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Já configurei antes"
+            android:textAllCaps="false"
+            android:textColor="@color/primaria_texto" />
+    </LinearLayout>
+</LinearLayout>

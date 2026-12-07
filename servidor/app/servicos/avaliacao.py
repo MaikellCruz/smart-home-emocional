@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.config import obter_config
 from app.inferencia.janelas import inicio_da_janela, montar_janelas
 from app.inferencia.regras import (
     Inferidor,
@@ -75,6 +76,13 @@ def atualizar_linha_base_se_necessario(
     sessao.add(nova)
     sessao.flush()
     return nova
+
+
+def _janela_atrasada(avaliacao: Avaliacao | None, agora: datetime, limite_min: int) -> bool:
+    """A última janela avaliada terminou há mais de `limite_min` minutos (0 = nunca atrasada)."""
+    if avaliacao is None or limite_min <= 0:
+        return False
+    return agora - avaliacao.janela_fim > timedelta(minutes=limite_min)
 
 
 def processar_amostras_novas(
@@ -153,8 +161,13 @@ def processar_amostras_novas(
     suspenso_ate = repositorio.acoes_suspensas_ate(sessao, usuario_id)
     suspenso = suspenso_ate is not None and agora < suspenso_ate
 
+    # Etapa 10: amostras guardadas no celular durante um período sem servidor chegam todas
+    # de uma vez. A mudança de estado é registrada, mas a casa não age (nem avisa) por um
+    # momento que já passou: o celular já avisou sozinho naquela hora.
+    atrasada = _janela_atrasada(ultima_avaliacao, agora, obter_config().atraso_max_acao_min)
+
     acoes: list[ResultadoAcao] = []
-    if ambiente is not None and maquina.estado != anterior:
+    if ambiente is not None and maquina.estado != anterior and not atrasada:
         sessao.flush()  # garante o id da última avaliação para ACAO_EXECUTADA
         acoes = reagir(
             sessao, usuario_id, anterior, maquina.estado, agora,
@@ -167,6 +180,8 @@ def processar_amostras_novas(
         repositorio.obter_preferencias(sessao, usuario_id).tipo_som,
         estado_atual.ultima_notificacao, agora, regras.cooldown_notif_min, suspenso,
     )
+    if atrasada:
+        notificacao = NotificacaoDados(False)
     if notificacao.deve_notificar:
         estado_atual.ultima_notificacao = agora
     return ResultadoLote(anterior, maquina.estado, maquina.estado != anterior, z_final, acoes,

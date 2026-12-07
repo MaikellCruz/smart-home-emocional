@@ -1,29 +1,33 @@
 package br.edu.ifg.smarthomeemocional;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.RadioGroup;
-import android.widget.Switch;
 
 import org.json.JSONObject;
 
-/** Preferências do usuário (GET/PUT /v1/preferencias). A pausa fica no painel. */
+/**
+ * "Ajustes da casa": o que o sistema pode fazer no ambiente (GET/PUT /v1/preferencias).
+ * A pausa e a escolha do som relaxante do celular ficam em Ajustes.
+ */
 public class PreferenciasActivity extends TelaBase {
 
-    private Switch chaveLuz;
-    private Switch chaveAr;
-    private Switch chaveVoz;
+    private CompoundButton chaveLuz;
+    private CompoundButton chaveAr;
+    private CompoundButton chaveVoz;
     private RadioGroup grupoSom;
     private EditText campoRotina;
     private EditText campoLimite;
     private EditText campoAlvo;
     private JSONObject atuais; // preferências lidas (mantém o campo "pausado")
-    private RadioGroup grupoAudio;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         definirLayout(R.layout.activity_preferencias);
+        configurarBarra("Ajustes da casa");
         chaveLuz = findViewById(R.id.chaveLuz);
         chaveAr = findViewById(R.id.chaveAr);
         chaveVoz = findViewById(R.id.chaveVoz);
@@ -31,11 +35,7 @@ public class PreferenciasActivity extends TelaBase {
         campoRotina = findViewById(R.id.campoRotina);
         campoLimite = findViewById(R.id.campoLimite);
         campoAlvo = findViewById(R.id.campoAlvo);
-        grupoAudio = findViewById(R.id.grupoAudio);
-        grupoAudio.check("MUSICA".equals(config.getAudioPadrao()) ? R.id.audioMusica : R.id.audioRuido);
-        // fica só no celular: o servidor não precisa saber qual áudio o app toca
-        grupoAudio.setOnCheckedChangeListener((g, id) ->
-                config.setAudioPadrao(id == R.id.audioMusica ? "MUSICA" : "RUIDO"));
+        grupoSom.setOnCheckedChangeListener((g, id) -> mostrarSom(id));
         findViewById(R.id.botaoSalvar).setOnClickListener(v -> salvar());
         rodar(() -> cliente().lerPreferencias(), this::mostrar);
     }
@@ -56,8 +56,22 @@ public class PreferenciasActivity extends TelaBase {
                 grupoSom.check(R.id.somCelular);
         }
         campoRotina.setText(p.isNull("nome_rotina_alexa") ? "" : p.optString("nome_rotina_alexa"));
-        campoLimite.setText(String.valueOf(p.optDouble("limite_temp_externa")));
-        campoAlvo.setText(String.valueOf(p.optDouble("temp_alvo_ar")));
+        campoLimite.setText(numeroCurto(p.optDouble("limite_temp_externa")));
+        campoAlvo.setText(numeroCurto(p.optDouble("temp_alvo_ar")));
+        mostrarSom(grupoSom.getCheckedRadioButtonId());
+    }
+
+    private void mostrarSom(int id) {
+        campoRotina.setVisibility(id == R.id.somAlexa ? View.VISIBLE : View.GONE);
+        ((android.widget.TextView) findViewById(R.id.textoSom)).setText(
+                id == R.id.somAlexa ? "A Alexa executa a rotina com esse nome (som relaxante)."
+                : id == R.id.somNenhum ? "Nenhum som é sugerido."
+                : "O aviso no celular traz o botão \"Tocar áudio relaxante\".");
+    }
+
+    /** 28.0 → "28"; 23.5 → "23,5". */
+    private static String numeroCurto(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v).replace('.', ',');
     }
 
     private void salvar() {
@@ -80,7 +94,8 @@ public class PreferenciasActivity extends TelaBase {
                     .put("pausado", atuais.optBoolean("pausado"));
             rodar(() -> cliente().gravarPreferencias(p), r -> {
                 atuais = r;
-                avisar("Preferências salvas.");
+                avisar("Ajustes salvos.");
+                finish();
             });
         } catch (NumberFormatException e) {
             avisar("Temperaturas inválidas.");

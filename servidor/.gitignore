@@ -6,3 +6,6 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Registro do servidor (atalho do Windows)
+logs/

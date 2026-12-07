@@ -76,5 +76,6 @@ def montar_notificacao(
     botoes = []
     if tipo_som == "CELULAR":
         botoes.append(Botao("TOCAR_AUDIO", "Tocar áudio relaxante"))
+    botoes.append(Botao("RESPIRAR", "Respirar"))  # respiração guiada no app (sem aparelhos)
     botoes.append(Botao("ESTOU_BEM", "Estou bem"))
     return NotificacaoDados(True, titulo, texto, botoes)

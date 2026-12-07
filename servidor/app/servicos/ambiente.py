@@ -47,6 +47,13 @@ def _ambiente_padrao() -> Ambiente:
     )
 
 
+def usar_ha_salvo(url: str, token: str) -> None:
+    """Na partida do servidor: usa o Home Assistant configurado pelo app no lugar do .env."""
+    from app.atuadores.cliente_ha import ClienteHomeAssistant
+
+    _ambiente_padrao().ha = ClienteHomeAssistant(url, token, obter_config().ha_timeout_s)
+
+
 def obter_ambiente() -> Ambiente:
     """Dependência do FastAPI (substituída nos testes)."""
     return _ambiente_padrao()

@@ -5,7 +5,8 @@ import android.health.connect.datatypes.StepsRecord;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Switch;
+import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -23,11 +24,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Configurações: servidor, permissões do Health Connect, consentimento, diagnóstico da
- * coleta (T01), sincronização automática, regras (z_leve e máximo de passos) e exclusão
- * de dados (LGPD). Rede e Health Connect rodam em segundo plano (executor da TelaBase).
+ * Área do desenvolvedor: servidor, permissões do Health Connect, consentimento, diagnóstico
+ * da coleta (T01), sincronização automática, regras (z_leve e máximo de passos) e modo
+ * demonstração. Concentra os dados técnicos para que as outras telas fiquem simples.
+ * Rede e Health Connect rodam em segundo plano (executor da TelaBase).
  */
-public class ConfiguracoesActivity extends TelaBase {
+public class DesenvolvedorActivity extends TelaBase {
 
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
 
@@ -41,7 +43,8 @@ public class ConfiguracoesActivity extends TelaBase {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        definirLayout(R.layout.activity_configuracoes);
+        definirLayout(R.layout.activity_desenvolvedor);
+        configurarBarra("Área do desenvolvedor");
 
         leitor = new LeitorHealthConnect(this);
         textoStatus = findViewById(R.id.textoStatus);
@@ -63,18 +66,34 @@ public class ConfiguracoesActivity extends TelaBase {
                 mostrar("Health Connect indisponível neste aparelho (exige Android 14+).");
                 return;
             }
+            boolean todas = true;
+            for (String perm : LeitorHealthConnect.PERMISSOES) {
+                todas &= leitor.temPermissao(perm);
+            }
+            if (todas) {
+                // já concedidas: o pedido voltaria sem abrir nada; abre a tela do Health Connect
+                mostrar("Todas as permissões já estão concedidas.\n\n" + estadoGeral());
+                abrirPermissoesHealthConnect();
+                return;
+            }
             pedirPermissoes.launch(LeitorHealthConnect.PERMISSOES);
         });
         findViewById(R.id.botaoConsentimento).setOnClickListener(v -> darConsentimento());
         findViewById(R.id.botaoBrutos).setOnClickListener(v -> verDadosBrutos());
         findViewById(R.id.botaoSincronizar).setOnClickListener(v -> sincronizarAgora());
+        findViewById(R.id.botaoAssistente).setOnClickListener(v -> abrir(AssistenteActivity.class));
+        findViewById(R.id.botaoAbrirRelogio).setOnClickListener(v -> {
+            if (!AppRelogio.abrir(this)) {
+                mostrar("Não encontrei o app do relógio. Procurei um app com \"Haylou\" no nome.");
+            }
+        });
 
         findViewById(R.id.botaoSalvarRegras).setOnClickListener(v -> salvarRegras());
-        findViewById(R.id.botaoExcluir).setOnClickListener(v -> confirmarExclusao());
-        findViewById(R.id.botaoPrivacidade).setOnClickListener(v ->
-                startActivity(new android.content.Intent(this, PoliticaPrivacidadeActivity.class)));
+        findViewById(R.id.botaoDemoNormal).setOnClickListener(v -> demo("NORMAL"));
+        findViewById(R.id.botaoDemoLeve).setOnClickListener(v -> demo("LEVE"));
+        findViewById(R.id.botaoDemoElevado).setOnClickListener(v -> demo("ELEVADO"));
 
-        Switch chave = findViewById(R.id.chaveAutomatico);
+        CompoundButton chave = findViewById(R.id.chaveAutomatico);
         chave.setChecked(config.isAutomatico());
         chave.setOnCheckedChangeListener((b, ligado) -> {
             config.setAutomatico(ligado);
@@ -94,7 +113,33 @@ public class ConfiguracoesActivity extends TelaBase {
         mostrar(estadoGeral() + "\n\nÚltima sincronização:\n" + config.getUltimoResumo());
         if (!config.getUrlServidor().isEmpty()) {
             carregarRegras();
+            carregarDemo();
+        } else {
+            mostrarDemo(false);
         }
+    }
+
+    // ---------- modo demonstração ----------
+
+    private void carregarDemo() {
+        rodar(() -> cliente().estado(), e -> mostrarDemo(e.optBoolean("modo_demonstracao")));
+    }
+
+    private void mostrarDemo(boolean ligado) {
+        ((TextView) findViewById(R.id.textoDemo)).setText(ligado
+                ? "Ligado no servidor. Toque em um estado para simular (aciona notificação e "
+                + "ajustes da casa como se fosse real)."
+                : "Desligado no servidor. Para usar na apresentação, defina "
+                + "MODO_DEMONSTRACAO=true no .env e reinicie o servidor.");
+        findViewById(R.id.botoesDemo).setVisibility(ligado ? View.VISIBLE : View.GONE);
+    }
+
+    private void demo(String estado) {
+        rodar(() -> cliente().demoEstado(estado), r -> {
+            Notificador.mostrarSeHouver(this, r);
+            mostrar("Demonstração: " + r.optString("estado")
+                    + MainActivity.resumoAcoes(r.optJSONArray("acoes")));
+        });
     }
 
     // ---------- regras ----------
@@ -136,22 +181,6 @@ public class ConfiguracoesActivity extends TelaBase {
         });
     }
 
-    // ---------- exclusão de dados (LGPD) ----------
-
-    private void confirmarExclusao() {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Excluir meus dados")
-                .setMessage("Apaga do servidor todas as medições, avaliações, calibrações, "
-                        + "autorrelatos e o histórico de ajustes. Não pode ser desfeito. "
-                        + "Preferências e configurações são mantidas.")
-                .setPositiveButton("Excluir", (d, w) -> rodar(() -> cliente().excluirDados(), r -> {
-                    avisar("Dados excluídos.");
-                    mostrar("Dados excluídos: " + r.optJSONObject("contagem"));
-                }))
-                .setNegativeButton("Cancelar", null)
-                .show();
-    }
-
     // ---------- ações dos botões ----------
 
     private void salvarETestar() {
@@ -188,7 +217,7 @@ public class ConfiguracoesActivity extends TelaBase {
 
     private void verDadosBrutos() {
         if (!leitor.temPermissoesDeLeitura()) {
-            mostrar("Primeiro permita a leitura no Health Connect (botão 2).");
+            mostrar("Primeiro permita a leitura no Health Connect (Permissões).");
             return;
         }
         mostrar("Lendo o Health Connect...");
@@ -282,8 +311,22 @@ public class ConfiguracoesActivity extends TelaBase {
         return LocalTime.ofInstant(t, ZoneId.systemDefault()).format(HORA);
     }
 
+    /** Abre a tela do Health Connect com as permissões deste app (Android 14+). */
+    private void abrirPermissoesHealthConnect() {
+        try {
+            startActivity(new android.content.Intent(
+                    android.health.connect.HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
+                    .putExtra(android.content.Intent.EXTRA_PACKAGE_NAME, getPackageName()));
+        } catch (android.content.ActivityNotFoundException e) {
+            avisar("Abra o Health Connect nas configurações do Android.");
+        }
+    }
+
+    /** Mostra o resultado no topo da tela e rola até ele (antes ficava no fim e passava despercebido). */
     private void mostrar(String texto) {
         textoStatus.setText(texto);
+        android.widget.ScrollView rolagem = findViewById(R.id.rolagem);
+        rolagem.post(() -> rolagem.smoothScrollTo(0, 0));
     }
 
     private void mostrarDeFundo(String texto) {

@@ -65,6 +65,15 @@ class HASimulado:
         if entity_id in self.falhar:
             raise ErroHomeAssistant("dispositivo indisponível")
 
+    def verificar(self) -> None:
+        if "api" in self.falhar:
+            raise ErroHomeAssistant("Home Assistant inacessível")
+
+    def listar_estados(self) -> list[dict[str, Any]]:
+        self.verificar()
+        with self._trava:
+            return [dict(copy.deepcopy(e), entity_id=eid) for eid, e in self.estados.items()]
+
     def obter_estado(self, entity_id: str) -> dict[str, Any]:
         self._verificar(entity_id)
         with self._trava:
@@ -84,6 +93,8 @@ class HASimulado:
             a = e["attributes"]
             if (dominio, servico) == ("light", "turn_off"):
                 e["state"] = "off"
+            elif (dominio, servico) == ("light", "turn_on") and "flash" in dados:
+                pass  # piscar para identificar a lâmpada não muda o estado
             elif (dominio, servico) == ("light", "turn_on"):
                 e["state"] = "on"
                 if "brightness_pct" in dados:

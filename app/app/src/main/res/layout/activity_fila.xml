@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Etapa 10: o que ficou guardado no celular sem servidor ("Aguardando envio") -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:orientation="vertical">
+
+    <include layout="@layout/barra_topo" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="16dp">
+
+            <TextView android:id="@+id/textoFilaIntro" style="@style/Texto.Corpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fica tudo guardado no celular. Quando ele reencontrar o servidor, envio sozinho e na ordem certa." />
+
+            <include android:id="@+id/okFila" layout="@layout/caixa_ok" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:visibility="gone" />
+
+            <LinearLayout android:id="@+id/listaFila" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_cartao_20" android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_cartao_20" android:orientation="vertical" android:padding="16dp">
+                <TextView style="@style/Texto.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Batimentos e passos" android:textSize="14sp" />
+                <TextView android:id="@+id/textoFilaSaude" style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/textoFilaTentativa" style="@style/Texto.Legenda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingTop="8dp" android:paddingEnd="20dp" android:paddingBottom="16dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/botaoEnviarAgora" style="@style/Botao" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tentar enviar agora" />
+    </LinearLayout>
+</LinearLayout>

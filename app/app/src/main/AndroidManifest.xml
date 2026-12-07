@@ -4,11 +4,16 @@
 
     <!-- Rede: enviar as amostras ao servidor local -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- etapa 10: achar o servidor na rede Wi-Fi (mDNS) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Notificações (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Áudio relaxante em serviço de primeiro plano do tipo reprodução de mídia -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Assistente: pedir "bateria sem restrições" para sincronizar com a tela apagada -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Health Connect: SOMENTE frequência cardíaca e passos (minimização de dados, LGPD) -->
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
@@ -16,7 +21,16 @@
     <!-- Leitura em segundo plano (Android 15+): necessária para a sincronização automática -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
+    <!-- Permite encontrar o app do relógio (Haylou Fun) para abri-lo (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
+        android:name=".App"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -28,16 +42,54 @@
         android:theme="@style/Theme.SmartHomeEmocional"
         tools:targetApi="35">
 
+        <!-- Abertura animada (ícone do app abre aqui) -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true">
+            android:name=".AberturaActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SmartHomeEmocional.Abertura">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <activity android:name=".ConfiguracoesActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".AssistenteActivity" android:exported="false" />
+        <activity android:name=".EntrarActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CriarContaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".RecuperarActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".BloqueioActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity android:name=".ContaActivity" android:exported="false" />
+
+        <!-- Leitor de código QR do Google Play Services (baixa o módulo ao instalar o app) -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+        <activity android:name=".AjustesActivity" android:exported="false" />
+        <!-- etapa 10: rede, troca de rede e modo offline -->
+        <activity android:name=".RedeActivity" android:exported="false" />
+        <activity android:name=".TrocarRedeActivity" android:exported="false" />
+        <activity android:name=".FilaActivity" android:exported="false" />
+        <!-- volta do login do Home Assistant (página do servidor → app) -->
+        <activity
+            android:name=".RetornoHaActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="smarthomeemocional" android:host="ha-conectado" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".DesenvolvedorActivity" android:exported="false" />
+        <activity android:name=".SilencioActivity" android:exported="false" />
+        <activity android:name=".ResumoActivity" android:exported="false" />
+        <activity
+            android:name=".RespiracaoActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
         <activity android:name=".CalibracaoActivity" android:exported="false" />
         <activity android:name=".PreferenciasActivity" android:exported="false" />
         <activity android:name=".HistoricoActivity" android:exported="false" />
